@@ -315,3 +315,35 @@ tr.pico td{background:#fff6f4}
 .tabela-bitolas td:last-child,.tabela-bitolas th:last-child{width:120px;text-align:right}
 .amostra{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px;border:1px solid rgba(0,0,0,.15)}
 .cor-ano{display:flex;align-items:center;gap:0;margin-top:2px}
+
+/* Painel da diretoria */
+body.painel{background:#eef2f8}
+.container-largo{max-width:1320px}
+.painel-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.painel-usuario{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.painel-usuario #usuario{font-weight:600;color:var(--azul-900);margin-right:6px}
+.aba-painel{padding:20px}
+.resumo{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--azul-50);border:1px solid var(--borda)}
+.tabela-painel{font-size:.9rem;min-width:900px}
+.tabela-painel td{vertical-align:middle;padding:10px 12px}
+.tabela-painel td.itens{max-width:320px;font-size:.84rem;color:var(--texto-suave)}
+.tabela-painel tr.detalhe td{background:var(--azul-50)}
+.td-acoes{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.sel-status{font:600 .82rem var(--fonte);padding:6px 8px;border-radius:8px;border:1.5px solid var(--borda);background:#fff;cursor:pointer}
+.btn-det{border:1px solid var(--borda);background:#fff;border-radius:8px;padding:6px 10px;font:600 .82rem var(--fonte);cursor:pointer;color:var(--azul-700)}
+.st-novo{border-color:#1a6fe0!important;background:#e8f0fd!important}
+.st-em-analise,.st-confirmado,.st-aguardando-pagamento{border-color:#c9962b!important;background:#fff4cc!important}
+.st-aprovado,.st-pago,.st-enviado-a-fob,.st-recebido-no-clube{border-color:#2e9e5b!important;background:#e3f4e8!important}
+.st-entregue{border-color:#555!important;background:#eee!important}
+.st-recusado,.st-cancelado{border-color:#b23b2e!important;background:#fbe5e2!important}
+.grade-det{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 20px;margin-bottom:12px}
+.grade-det small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--texto-suave);font-weight:700}
+.grade-det span{font-size:.9rem;word-break:break-word}
+.obs-clube{display:flex;flex-direction:column;gap:6px;max-width:640px}
+.obs-clube textarea{font:inherit;font-size:.9rem;padding:8px 10px;border:1.5px solid var(--borda);border-radius:8px}
+.obs-clube .btn{align-self:flex-start}
+.aviso-flutuante{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:80;box-shadow:var(--sombra);min-width:280px;text-align:center}
+@media (max-width:760px){.grade-det{grid-template-columns:1fr}.painel-topo{align-items:flex-start}}
+.tabela-painel td:first-child,.tabela-painel td:nth-child(2){white-space:nowrap}
+.aviso-flutuante{margin:0;border-radius:12px;border-left-width:5px}

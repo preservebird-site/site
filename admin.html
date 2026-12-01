@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel da Diretoria | PRESERVE</title>
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="painel">
+<div class="topo"><div class="container">
+  <a class="marca" href="index.html"><span class="marca-icone"><img src="img/logo-128.png" alt="" width="44" height="44"></span><span class="marca-texto"><strong>PRESERVE</strong><small>Painel da Diretoria</small></span></a>
+</div></div>
+
+<main id="conteudo">
+<div id="painel-aviso" class="aviso verde aviso-flutuante" hidden role="status"></div>
+
+<!-- LOGIN -->
+<section id="tela-login" class="secao"><div class="container" style="max-width:440px">
+  <form id="form-login" class="cartao formulario" autocomplete="on">
+    <h1 style="font-size:1.7rem;margin-top:0">Acesso da diretoria</h1>
+    <p class="ajuda">Área restrita aos administradores do clube.</p>
+    <label>Usuário<input id="login-email" name="username" required autocomplete="username" placeholder="nome.sobrenome" autocapitalize="none" spellcheck="false"></label>
+    <label style="margin-top:12px">Senha<input id="login-senha" type="password" required autocomplete="current-password"></label>
+    <div id="login-erro" class="aviso vermelho" hidden role="alert"></div>
+    <div class="acoes"><button class="btn btn-primario" type="submit">Entrar</button><button class="btn btn-contorno btn-pequeno" type="button" id="esqueci">Esqueci minha senha</button></div>
+  </form>
+</div></section>
+
+<!-- NOVA SENHA -->
+<section id="tela-senha" class="secao" hidden><div class="container" style="max-width:440px">
+  <form id="form-senha" class="cartao formulario">
+    <h1 style="font-size:1.7rem;margin-top:0">Nova senha</h1>
+    <label>Nova senha (mínimo 8 caracteres)<input id="nova-senha" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label style="margin-top:12px">Repita a nova senha<input id="nova-senha2" type="password" required minlength="8" autocomplete="new-password"></label>
+    <div id="senha-erro" class="aviso vermelho" hidden role="alert"></div>
+    <div class="acoes"><button class="btn btn-primario" type="submit">Salvar senha</button><button class="btn btn-contorno btn-pequeno" type="button" id="cancelar-senha">Cancelar</button></div>
+  </form>
+</div></section>
+
+<!-- PAINEL -->
+<section id="tela-painel" class="secao" hidden><div class="container container-largo">
+  <div class="painel-topo">
+    <div><span class="sobrelinha">Painel da Diretoria</span><h1 style="font-size:1.8rem;margin:0">Cadastros e pedidos</h1></div>
+    <div class="painel-usuario"><span id="usuario"></span><button class="btn btn-contorno btn-pequeno" type="button" id="atualizar">↻ Atualizar</button><button class="btn btn-contorno btn-pequeno" type="button" id="trocar-senha">Trocar senha</button><button class="btn btn-verde btn-pequeno" type="button" id="sair">Sair</button></div>
+  </div>
+  <div class="abas" role="tablist">
+    <button type="button" role="tab" data-aba="cadastros" aria-selected="true">Cadastros de associados</button>
+    <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
+    <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
+  </div>
+
+  <div id="aba-cadastros" class="aba-painel cartao">
+    <div class="resumo" id="resumo-cad"></div>
+    <div class="filtro"><input id="f-cad-busca" type="search" placeholder="Buscar nome, CPF, protocolo, cidade…"><select id="f-cad-status"><option value="">Todos os status</option><option value="novo">novo</option><option value="em análise">em análise</option><option value="aprovado">aprovado</option><option value="pago">pago</option><option value="recusado">recusado</option></select><select id="f-cad-mod"><option value="">Todas as modalidades</option><option value="ouro">Ouro</option><option value="prata">Prata</option><option value="bronze">Bronze</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-cad">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div class="tabela-wrap"><table id="tab-cad" class="tabela-painel"><thead><tr><th>Protocolo</th><th>Recebido em</th><th>Nome</th><th>Modalidade</th><th>Cidade</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p id="vazio-cad" class="contador" hidden>Nenhum cadastro encontrado.</p>
+  </div>
+
+  <div id="aba-pedidos" class="aba-painel cartao" hidden>
+    <div class="resumo" id="resumo-ped"></div>
+    <div class="filtro"><input id="f-ped-busca" type="search" placeholder="Buscar nome, CPF, protocolo, espécie…"><select id="f-ped-status"><option value="">Todos os status</option><option value="novo">novo</option><option value="confirmado">confirmado</option><option value="aguardando pagamento">aguardando pagamento</option><option value="pago">pago</option><option value="enviado à FOB">enviado à FOB</option><option value="recebido no clube">recebido no clube</option><option value="entregue">entregue</option><option value="cancelado">cancelado</option></select><select id="f-ped-mes"><option value="">Todos os meses</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-ped">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div class="tabela-wrap"><table id="tab-ped" class="tabela-painel"><thead><tr><th>Protocolo</th><th>Recebido em</th><th>Nome</th><th>WhatsApp</th><th>Anilhas</th><th>Qtd.</th><th>Entrega</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p class="contador" id="total-ped"></p>
+    <p id="vazio-ped" class="contador" hidden>Nenhum pedido encontrado.</p>
+  </div>
+
+  <div id="aba-bitolas" class="aba-painel cartao" hidden>
+    <p class="ajuda">Soma das anilhas pedidas por bitola e tipo, sem os pedidos cancelados. Use para montar o pedido do clube à FOB.</p>
+    <div class="filtro"><select id="f-bit-mes"><option value="">Todos os meses</option></select><span class="contador" id="total-bit"></span><button class="btn btn-contorno btn-pequeno" type="button" id="exp-bit">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div class="tabela-wrap"><table id="tab-bit" class="tabela-painel"><thead><tr><th>Mês</th><th>Tipo</th><th>Bitola</th><th>Quantidade</th><th>Pedidos</th></tr></thead><tbody></tbody></table></div>
+    <p id="vazio-bit" class="contador" hidden>Nenhum pedido no período.</p>
+  </div>
+</div></section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/painel.js" defer></script>
+</body>
+</html>
