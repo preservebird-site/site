@@ -1,0 +1,6 @@
+Coloque nesta pasta (com estes nomes exatos):
+logo.png, logo-128.png, favicon.png, apple-touch-icon.png -> logo do clube (recortado do site antigo)
+banner-aves.jpg, venha-ser-associado.jpg -> imagens do site antigo
+compartilhar.jpg -> imagem que aparece ao compartilhar o link (1200x630)
+pix-*.svg -> QR Codes PIX gerados automaticamente. Não apague.
+Para trocar uma imagem, envie outra com o MESMO nome.

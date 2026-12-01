@@ -1,0 +1,3 @@
+Coloque nesta pasta (com estes nomes exatos):
+  bitolas-anilhas.pdf      -> o PDF "Bitolas Anilhas" do site antigo
+  requerimento-semad.pdf   -> o PDF "Requerimento de informação SEMAD"
