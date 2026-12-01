@@ -11,7 +11,7 @@
   var ST_CAD = ['novo', 'em análise', 'aprovado', 'pago', 'recusado'];
   var ST_PED = ['novo', 'confirmado', 'aguardando pagamento', 'pago', 'enviado à FOB', 'recebido no clube', 'entregue', 'cancelado'];
   var MOD = { ouro: 'Ouro', prata: 'Prata', bronze: 'Bronze' };
-  var ENT = { retirada: 'Retirada', pac: 'PAC', sedex: 'SEDEX', outra: 'Outra' };
+  var ENT = { retirada: 'Retirada', pac: 'Correios', sedex: 'SEDEX', outra: 'Outra' };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function el(tag, attrs, filhos) {
