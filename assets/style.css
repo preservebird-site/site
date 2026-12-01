@@ -347,3 +347,17 @@ body.painel{background:#eef2f8}
 @media (max-width:760px){.grade-det{grid-template-columns:1fr}.painel-topo{align-items:flex-start}}
 .tabela-painel td:first-child,.tabela-painel td:nth-child(2){white-space:nowrap}
 .aviso-flutuante{margin:0;border-radius:12px;border-left-width:5px}
+
+/* Aba lateral "Área Reservada" */
+.area-reservada{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:var(--azul-900);color:#fff;text-decoration:none;padding:14px 8px 16px;border-radius:12px 0 0 12px;box-shadow:-4px 6px 18px rgba(0,22,61,.25);
+  border:2px solid var(--ouro);border-right:0;transition:padding .15s,background .15s}
+.area-reservada:hover{background:var(--azul-700);color:#fff;padding-right:12px}
+.area-reservada svg{width:22px;height:22px;color:var(--ouro)}
+.area-reservada span{writing-mode:vertical-rl;text-orientation:upright;font:700 .72rem/1 var(--fonte);letter-spacing:-.06em;text-transform:uppercase}
+@media (max-width:640px){
+  .area-reservada{top:38%;padding:10px 6px 10px 8px;gap:0}
+  .area-reservada svg{width:20px;height:20px}
+  .area-reservada span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media print{.area-reservada{display:none!important}}
