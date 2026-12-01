@@ -11,8 +11,11 @@
 (function () {
   var ATIVO = true;
   var CODIGO = 'preserve2026';
+  // Páginas já liberadas ao público mesmo com o site em construção
+  var LIBERADAS = ['/anilhas.html', '/anilhas'];
 
   if (!ATIVO) return;
+  if (LIBERADAS.indexOf(location.pathname.toLowerCase()) > -1) return;
   var CHAVE = 'preserve_previa';
   var liberado = false;
   try {
