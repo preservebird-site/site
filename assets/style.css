@@ -361,3 +361,12 @@ body.painel{background:#eef2f8}
   .area-reservada span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 @media print{.area-reservada{display:none!important}}
+
+/* aba Sócios do Clube */
+.form-clube{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:10px 0}
+.form-clube label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.88rem}
+.form-clube input{font:inherit;padding:9px 12px;border:1.5px solid var(--borda);border-radius:8px;min-width:240px}
+.mono{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.st-ativo{border-color:#2e9e5b!important;background:#e3f4e8!important}
+.st-inadimplente{border-color:#c9962b!important;background:#fff4cc!important}
+.st-inativo,.st-desligado{border-color:#b23b2e!important;background:#fbe5e2!important}

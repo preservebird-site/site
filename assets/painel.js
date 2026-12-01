@@ -88,7 +88,9 @@
     var b = $('#form-login button[type=submit]'), err = $('#login-erro'); err.hidden = true; b.disabled = true; b.textContent = 'Entrando…';
     try {
       var j = await auth('token?grant_type=password', { email: emailDe($('#login-email').value), password: $('#login-senha').value });
-      guardarTokens(j); $('#login-senha').value = ''; await entrar();
+      guardarTokens(j);
+      if (window.SociosClube) window.SociosClube.loginSilencioso(emailDe($('#login-email').value), $('#login-senha').value);
+      $('#login-senha').value = ''; await entrar();
     } catch (e) { err.textContent = e.message; err.hidden = false; }
     b.disabled = false; b.textContent = 'Entrar';
   });
@@ -144,7 +146,7 @@
   var DADOS = { cadastros: [], pedidos: [], bitolas: [] };
   document.querySelectorAll('[data-aba]').forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); }); });
   function abrirAba(nome) {
-    if (['cadastros', 'pedidos', 'bitolas'].indexOf(nome) < 0) nome = 'cadastros';
+    if (['cadastros', 'pedidos', 'bitolas', 'socios'].indexOf(nome) < 0) nome = 'cadastros';
     document.querySelectorAll('[data-aba]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false'); });
     document.querySelectorAll('.aba-painel').forEach(function (p) { p.hidden = p.id !== 'aba-' + nome; });
     history.replaceState(null, '', '#' + nome);
@@ -157,6 +159,7 @@
     try {
       if (nome === 'cadastros') { DADOS.cadastros = await api('cadastros?select=*&order=criado_em.desc'); desenharCadastros(); }
       if (nome === 'pedidos') { DADOS.pedidos = await api('painel_pedidos?select=*&order=criado_em.desc'); desenharPedidos(); }
+      if (nome === 'socios' && window.SociosClube) { await window.SociosClube.carregar(); }
       if (nome === 'bitolas') { DADOS.bitolas = await api('painel_anilhas_por_bitola?select=*'); desenharBitolas(); }
     } catch (e) { aviso(e.message, 'vermelho'); }
     if (alvo) alvo.hidden = true;

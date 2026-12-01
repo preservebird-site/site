@@ -52,6 +52,7 @@
     <button type="button" role="tab" data-aba="cadastros" aria-selected="true">Cadastros de associados</button>
     <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
     <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
+    <button type="button" role="tab" data-aba="socios" aria-selected="false">Sócios do Clube</button>
   </div>
 
   <div id="aba-cadastros" class="aba-painel cartao">
@@ -78,9 +79,31 @@
     <div class="tabela-wrap"><table id="tab-bit" class="tabela-painel"><thead><tr><th>Mês</th><th>Tipo</th><th>Bitola</th><th>Quantidade</th><th>Pedidos</th></tr></thead><tbody></tbody></table></div>
     <p id="vazio-bit" class="contador" hidden>Nenhum pedido no período.</p>
   </div>
+
+  <div id="aba-socios" class="aba-painel cartao" hidden>
+    <div id="clube-login" hidden>
+      <p class="ajuda">Esta aba mostra, ao vivo e só para leitura, os sócios do sistema <strong>Clube — Gestão de Associados</strong> (preservebird.netlify.app). Entre com o <strong>mesmo e-mail e senha que você usa naquele sistema</strong>.</p>
+      <form id="form-clube" class="form-clube">
+        <label>E-mail do sistema do Clube<input id="clube-email" type="email" autocomplete="username" required></label>
+        <label>Senha<input id="clube-senha" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-verde btn-pequeno" type="submit">Conectar</button>
+      </form>
+      <p id="clube-erro" class="aviso vermelho" hidden></p>
+    </div>
+    <div id="clube-conteudo" hidden>
+      <p class="ajuda"><span id="clube-quem"></span> · Para incluir ou alterar sócios, use o <a href="https://preservebird.netlify.app/" target="_blank" rel="noopener">sistema do Clube</a>. <button type="button" class="btn-det" id="clube-sair">Desconectar</button></p>
+      <div class="resumo" id="resumo-soc"></div>
+      <div class="filtro"><input id="f-soc-busca" type="search" placeholder="Buscar nº, nome, CPF, cidade…"><select id="f-soc-sit"><option value="">Todas as situações</option></select><select id="f-soc-cat"><option value="">Todas as categorias</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-soc">⬇ Exportar Excel (CSV)</button></div>
+      <p class="carregando" hidden>Carregando…</p>
+      <div class="tabela-wrap"><table id="tab-soc" class="tabela-painel"><thead><tr><th>Nº</th><th>Nome</th><th>Categoria</th><th>Situação</th><th>Cidade</th><th>WhatsApp</th><th>Ano taxa</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p class="contador" id="total-soc"></p>
+      <p id="clube-vazio" class="contador" hidden></p>
+    </div>
+  </div>
 </div></section>
 </main>
 <script src="assets/config.js"></script>
+<script src="assets/socios-clube.js" defer></script>
 <script src="assets/painel.js" defer></script>
 </body>
 </html>
