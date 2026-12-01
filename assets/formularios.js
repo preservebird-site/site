@@ -12,6 +12,28 @@
   function $$(sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); }
   function digitos(s) { return String(s || '').replace(/\D/g, ''); }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function bitFmt(b) { return (parseFloat(String(b).replace(',', '.')) || 0).toFixed(2).replace('.', ','); }
+  var TAB_ESPECIES = [];
+  try { TAB_ESPECIES = JSON.parse((document.getElementById('dados-bitolas') || {}).textContent || '[]'); } catch (e) {}
+
+  // ------------------------------------------------------------ BUSCA DE BITOLAS
+  var buscaB = document.getElementById('busca-bitola');
+  if (buscaB) {
+    var linhasB = $$('#lista-bitolas tr'), selB = document.getElementById('filtro-bitola');
+    var contB = document.getElementById('contador-bitolas'), vazioB = document.getElementById('bitolas-vazio');
+    var textos = linhasB.map(function (tr) { return norm(tr.textContent); });
+    var filtrar = function () {
+      var q = norm(buscaB.value), b = selB.value, n = 0;
+      linhasB.forEach(function (tr, i) {
+        var ok = (!q || textos[i].indexOf(q) > -1) && (!b || tr.getAttribute('data-b') === b);
+        tr.hidden = !ok; if (ok) n++;
+      });
+      contB.textContent = n + ' espécie' + (n === 1 ? '' : 's');
+      vazioB.hidden = n > 0;
+    };
+    buscaB.addEventListener('input', filtrar); selB.addEventListener('change', filtrar); filtrar();
+  }
 
   function cpfValido(c) {
     c = digitos(c);
@@ -168,7 +190,16 @@
         qtd.setCustomValidity(msg); qtd.title = msg;
         atualizarTotal();
       };
-      bit.addEventListener('change', regra); qtd.addEventListener('input', regra);
+      bit.addEventListener('change', function () { bit.dataset.manual = '1'; regra(); });
+      qtd.addEventListener('input', regra);
+      var esp = $('[name=especie]', tr);
+      esp.addEventListener('change', function () {
+        var q = norm(esp.value); if (!q) return;
+        var achados = TAB_ESPECIES.filter(function (x) { return norm(x[1]) === q; });
+        var bits = achados.map(function (x) { return bitFmt(x[0]); }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+        if (bits.length === 1 && (!bit.value || !bit.dataset.manual)) { bit.value = bits[0]; regra(); esp.title = 'Bitola pela tabela da FOB: ' + bits[0] + ' mm'; }
+        else if (bits.length > 1) { esp.title = 'Esta espécie tem mais de uma bitola na tabela: ' + bits.join(' ou ') + ' mm. Escolha a bitola.'; }
+      });
       $('.remover', tr).addEventListener('click', function () { if ($$('tr', corpo).length > 1) { tr.remove(); atualizarTotal(); } });
       corpo.appendChild(tr);
     };
@@ -178,6 +209,12 @@
     }
     modelo();
     $('#adicionar-item', fp).addEventListener('click', modelo);
+    var selAno = $('[name=ano]', fp), corAno = $('.cor-ano', fp);
+    var mostrarCor = function () {
+      var o = selAno.options[selAno.selectedIndex];
+      if (o && corAno) corAno.innerHTML = '<span class="amostra" style="background:' + o.getAttribute('data-hex') + '"></span>Anilha ' + esc(o.getAttribute('data-cor'));
+    };
+    selAno.addEventListener('change', mostrarCor); mostrarCor();
     mascara($('[name=cpf]', fp), 'cpf'); mascara($('[name=telefone]', fp), 'tel');
     var cpfP = $('[name=cpf]', fp);
     cpfP.addEventListener('blur', function () { cpfP.setCustomValidity(cpfValido(cpfP.value) ? '' : 'CPF inválido'); });

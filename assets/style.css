@@ -308,3 +308,10 @@ tr.pico td{background:#fff6f4}
   .tabela-itens td:nth-child(3){grid-column:1/-1;order:-1}
   .tabela-itens .td-remover{grid-column:1/-1;align-items:flex-end}
   .campos{grid-template-columns:1fr}.campos .c2{grid-column:auto}.formulario{padding:20px}.opcao{flex:1 1 100%}}
+
+/* Bitolas e cores */
+.tabela-bitolas{max-height:460px;overflow:auto}
+.tabela-bitolas thead th{position:sticky;top:0;z-index:1}
+.tabela-bitolas td:last-child,.tabela-bitolas th:last-child{width:120px;text-align:right}
+.amostra{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px;border:1px solid rgba(0,0,0,.15)}
+.cor-ano{display:flex;align-items:center;gap:0;margin-top:2px}
