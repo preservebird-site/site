@@ -6,6 +6,8 @@
   var CRM_SITE = 'https://preservebird.netlify.app/';
   var SESSAO = 'preserve_clube_sessao';
   var SOCIOS = [];
+  var CARREGADO = false;      // já leu os sócios nesta visita
+  var LOGIN_PENDENTE = null;  // login silencioso em andamento
 
   function $(s) { return document.querySelector(s); }
   function el(tag, attrs, filhos) {
@@ -59,7 +61,7 @@
       var r = await fetch(CRM_URL + '/rest/v1/associados?select=*&order=nro_socio.asc', { headers: { apikey: CRM_CHAVE, Authorization: 'Bearer ' + t } });
       if (r.status === 401) { sairClube(); mostrarLoginClube('Sessão do sistema do Clube expirou. Entre de novo.'); return; }
       if (!r.ok) throw new Error('Não consegui ler os sócios do sistema do Clube (erro ' + r.status + ').');
-      SOCIOS = await r.json();
+      SOCIOS = await r.json(); CARREGADO = true;
       $('#clube-quem').textContent = 'Conectado ao sistema do Clube como ' + ((sessao() || {}).email || '') + ' · dados ao vivo, só leitura';
       desenhar();
     } catch (e) {
@@ -140,12 +142,29 @@
   });
   ['#f-soc-busca', '#f-soc-sit', '#f-soc-cat'].forEach(function (s) { $(s).addEventListener('input', desenhar); });
   $('#exp-soc').addEventListener('click', csv);
-  $('#clube-sair').addEventListener('click', function () { sairClube(); SOCIOS = []; mostrarLoginClube(''); });
-  $('#sair').addEventListener('click', sairClube);   // sair do painel também desconecta do Clube
+  $('#clube-sair').addEventListener('click', function () { sairClube(); SOCIOS = []; CARREGADO = false; mostrarLoginClube(''); });
+  $('#sair').addEventListener('click', function () { sairClube(); SOCIOS = []; CARREGADO = false; });
+
+  // Lista de sócios para outras abas (ex.: identificar o nº do sócio pelo CPF nos pedidos).
+  // Retorna null se não estiver conectado ao sistema do Clube.
+  async function obterSocios(forcar) {
+    if (LOGIN_PENDENTE) { try { await LOGIN_PENDENTE; } catch (e) {} }
+    if (CARREGADO && !forcar) return SOCIOS;
+    var t = await token(); if (!t) return null;
+    try {
+      var r = await fetch(CRM_URL + '/rest/v1/associados?select=*&order=nro_socio.asc', { headers: { apikey: CRM_CHAVE, Authorization: 'Bearer ' + t } });
+      if (!r.ok) return null;
+      SOCIOS = await r.json(); CARREGADO = true; return SOCIOS;
+    } catch (e) { return null; }
+  }   // sair do painel também desconecta do Clube
 
   window.SociosClube = {
     carregar: carregar,
+    obterSocios: obterSocios,
     // tenta entrar no Clube com o mesmo e-mail/senha do painel (se forem iguais, não pede de novo)
-    loginSilencioso: function (email, senha) { if (!sessao()) auth('password', { email: email, password: senha }).catch(function () {}); }
+    loginSilencioso: function (email, senha) {
+      if (sessao()) return;
+      LOGIN_PENDENTE = auth('password', { email: email, password: senha }).catch(function () {}).then(function () { LOGIN_PENDENTE = null; });
+    }
   };
 })();

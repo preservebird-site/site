@@ -158,7 +158,11 @@
     var alvo = $('#aba-' + nome + ' .carregando'); if (alvo) alvo.hidden = false;
     try {
       if (nome === 'cadastros') { DADOS.cadastros = await api('cadastros?select=*&order=criado_em.desc'); desenharCadastros(); }
-      if (nome === 'pedidos') { DADOS.pedidos = await api('painel_pedidos?select=*&order=criado_em.desc'); desenharPedidos(); }
+      if (nome === 'pedidos') {
+        DADOS.pedidos = await api('painel_pedidos?select=*&order=criado_em.desc');
+        DADOS.socios = window.SociosClube ? await window.SociosClube.obterSocios(true) : null;
+        desenharPedidos();
+      }
       if (nome === 'socios' && window.SociosClube) { await window.SociosClube.carregar(); }
       if (nome === 'bitolas') { DADOS.bitolas = await api('painel_anilhas_por_bitola?select=*'); desenharBitolas(); }
     } catch (e) { aviso(e.message, 'vermelho'); }
@@ -236,12 +240,20 @@
 
   // ------------------------------------------------------------ pedidos
   ['#f-ped-busca', '#f-ped-status', '#f-ped-mes'].forEach(function (s) { $(s).addEventListener('input', desenharPedidos); });
+  // Identifica o sócio pelo CPF, na lista do sistema "Clube — Gestão de Associados"
+  function socioDoPedido(p) {
+    if (!DADOS.socios) return undefined;            // não conectado ao sistema do Clube
+    var c = String(p.cpf || '').replace(/\D/g, '');
+    if (!c) return null;
+    for (var i = 0; i < DADOS.socios.length; i++) if (String(DADOS.socios[i].cpf || '').replace(/\D/g, '') === c) return DADOS.socios[i];
+    return null;
+  }
   function mesDe(p) { return String(p.recebido_em || p.criado_em || '').slice(0, 7); }
   function filtrarPed() {
     var q = norm($('#f-ped-busca').value), st = $('#f-ped-status').value, ms = $('#f-ped-mes').value;
     return DADOS.pedidos.filter(function (p) {
       return (!st || p.status === st) && (!ms || mesDe(p) === ms) &&
-        (!q || norm([p.protocolo, p.nome, p.cpf, cpfFmt(p.cpf), p.itens, p.telefone].join(' ')).indexOf(q) > -1);
+        (!q || norm([p.protocolo, p.nome, p.cpf, cpfFmt(p.cpf), p.itens, p.telefone, (socioDoPedido(p) || {}).nro_socio].join(' ')).indexOf(q) > -1);
     });
   }
   function desenharPedidos() {
@@ -252,10 +264,15 @@
     Object.keys(meses).sort().reverse().forEach(function (m) { var o = el('option', { value: m, texto: m.split('-').reverse().join('/') }); if (m === atual) o.selected = true; selMes.appendChild(o); });
     var lista = filtrarPed(), corpo = $('#tab-ped tbody'); corpo.innerHTML = '';
     $('#vazio-ped').hidden = lista.length > 0;
+    $('#aviso-socio-ped').hidden = DADOS.socios != null;
     var tot = 0;
     lista.forEach(function (p) {
       tot += p.total_anilhas || 0;
-      var det = el('tr', { classe: 'detalhe', hidden: '' }, [el('td', { colspan: '8' }, [
+      var s = socioDoPedido(p), tdSocio;
+      if (s === undefined) tdSocio = el('td', { classe: 'contador', texto: '—' });
+      else if (s === null) tdSocio = el('td', {}, [el('span', { classe: 'chip st-recusado', title: 'CPF não encontrado no sistema do Clube', texto: 'CPF não encontrado' })]);
+      else tdSocio = el('td', {}, [el('strong', { classe: 'mono', texto: s.nro_socio || '—' }), el('br'), el('span', { classe: 'chip st-' + norm(s.situacao).replace(/\s+/g, '-'), texto: s.situacao || '' })]);
+      var det = el('tr', { classe: 'detalhe', hidden: '' }, [el('td', { colspan: '9' }, [
         el('div', { classe: 'grade-det' }, [campo('CPF', cpfFmt(p.cpf)), campo('Modalidade', MOD[p.modalidade]), campo('Ano das anilhas', p.ano), campo('Observações do associado', p.observacoes)]),
         obsEditor(p.observacoes_clube, function (v) { return api('pedidos_anilhas?protocolo=eq.' + encodeURIComponent(p.protocolo), { metodo: 'PATCH', corpo: { observacoes_clube: v }, prefer: 'return=minimal' }).then(function () { p.observacoes_clube = v; }); })
       ])]);
@@ -264,6 +281,7 @@
         el('td', {}, [el('strong', { texto: p.protocolo })]),
         el('td', { classe: 'num', texto: dataBR(p.recebido_em) }),
         el('td', { texto: p.nome }),
+        tdSocio,
         el('td', {}, [el('a', { href: telZap(p.telefone), target: '_blank', rel: 'noopener', texto: p.telefone })]),
         el('td', { classe: 'itens', texto: p.itens || '' }),
         el('td', { classe: 'num', texto: String(p.total_anilhas || 0) }),
@@ -309,8 +327,8 @@
       filtrarCad().map(function (c) { return [c.protocolo, dataBR(c.criado_em), c.status, MOD[c.modalidade], c.ano, c.nome, c.email, c.telefone, cpfFmt(c.cpf), c.rg, c.data_nascimento, c.cep, c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.uf, c.criatorio, c.aves_que_cria, c.primeira_filiacao ? 'Sim' : 'Não', c.observacoes_clube]; }));
   });
   $('#exp-ped').addEventListener('click', function () {
-    baixarCSV('pedidos-anilhas-' + hoje() + '.csv', ['Protocolo', 'Recebido em', 'Status', 'Nome', 'CPF', 'Telefone', 'Modalidade', 'Ano', 'Entrega', 'Itens', 'Total de anilhas', 'Observações', 'Anotação do clube'],
-      filtrarPed().map(function (p) { return [p.protocolo, dataBR(p.recebido_em), p.status, p.nome, cpfFmt(p.cpf), p.telefone, MOD[p.modalidade], p.ano, ENT[p.entrega], p.itens, p.total_anilhas, p.observacoes, p.observacoes_clube]; }));
+    baixarCSV('pedidos-anilhas-' + hoje() + '.csv', ['Protocolo', 'Recebido em', 'Status', 'Nome', 'Nº sócio', 'Situação do sócio', 'CPF', 'Telefone', 'Modalidade', 'Ano', 'Entrega', 'Itens', 'Total de anilhas', 'Observações', 'Anotação do clube'],
+      filtrarPed().map(function (p) { var s = socioDoPedido(p); return [p.protocolo, dataBR(p.recebido_em), p.status, p.nome, s ? s.nro_socio : (s === null ? 'CPF não encontrado' : ''), s ? s.situacao : '', cpfFmt(p.cpf), p.telefone, MOD[p.modalidade], p.ano, ENT[p.entrega], p.itens, p.total_anilhas, p.observacoes, p.observacoes_clube]; }));
   });
   $('#exp-bit').addEventListener('click', function () {
     var ms = $('#f-bit-mes').value;
