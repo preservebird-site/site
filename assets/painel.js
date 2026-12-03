@@ -75,7 +75,7 @@
     var r = await fetch(URL_SB + '/rest/v1/' + caminho, { method: opcoes.metodo || 'GET', headers: cab, body: opcoes.corpo ? JSON.stringify(opcoes.corpo) : undefined });
     if (r.status === 401) { sair(); throw new Error('Sessão expirada. Entre novamente.'); }
     var txt = await r.text(); var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
-    if (!r.ok) throw new Error((j && j.message) || 'Erro ' + r.status);
+    if (!r.ok) { var em = (j && j.message) || 'Erro ' + r.status; if (/row-level security|permission denied/i.test(em)) em = 'Seu usuário não tem permissão para esta alteração (somente ADM).'; throw new Error(em); }
     return j;
   }
 
@@ -136,7 +136,7 @@
       return;
     }
     var quem = usuarioDe((sessao() || {}).email || '');
-    try { var m = await api('rpc/meu_acesso', { metodo: 'POST', corpo: {} }); if (m && m[0]) quem = (m[0].nome || quem) + ' · ' + (m[0].papel === 'adm' ? 'ADM' : 'Diretor'); } catch (e) {}
+    try { var m = await api('rpc/meu_acesso', { metodo: 'POST', corpo: {} }); if (m && m[0]) { quem = (m[0].nome || quem) + ' · ' + (m[0].papel === 'adm' ? 'ADM' : 'Diretor'); $('[data-aba=editar]').hidden = m[0].papel !== 'adm'; } } catch (e) {}
     $('#usuario').textContent = quem;
     mostrar('tela-painel');
     abrirAba(location.hash.replace('#', '') || 'cadastros');
@@ -144,9 +144,10 @@
 
   // ------------------------------------------------------------ abas
   var DADOS = { cadastros: [], pedidos: [], bitolas: [] };
+  if (window.EditarSite) window.EditarSite.iniciar(api, aviso);
   document.querySelectorAll('[data-aba]').forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); }); });
   function abrirAba(nome) {
-    if (['cadastros', 'pedidos', 'bitolas', 'socios'].indexOf(nome) < 0) nome = 'cadastros';
+    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
     document.querySelectorAll('[data-aba]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false'); });
     document.querySelectorAll('.aba-painel').forEach(function (p) { p.hidden = p.id !== 'aba-' + nome; });
     history.replaceState(null, '', '#' + nome);
@@ -164,6 +165,7 @@
         desenharPedidos();
       }
       if (nome === 'socios' && window.SociosClube) { await window.SociosClube.carregar(); }
+      if (nome === 'editar' && window.EditarSite) { await window.EditarSite.carregar(); }
       if (nome === 'bitolas') { DADOS.bitolas = await api('painel_anilhas_por_bitola?select=*'); desenharBitolas(); }
     } catch (e) { aviso(e.message, 'vermelho'); }
     if (alvo) alvo.hidden = true;

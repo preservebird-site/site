@@ -53,6 +53,7 @@
     <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
     <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
     <button type="button" role="tab" data-aba="socios" aria-selected="false">Sócios do Clube</button>
+    <button type="button" role="tab" data-aba="editar" aria-selected="false" hidden>✏️ Editar site</button>
   </div>
 
   <div id="aba-cadastros" class="aba-painel cartao">
@@ -81,6 +82,26 @@
     <p id="vazio-bit" class="contador" hidden>Nenhum pedido no período.</p>
   </div>
 
+  <div id="aba-editar" class="aba-painel" hidden data-cargos='[&quot;Presidente&quot;, &quot;Vice-Presidente&quot;, &quot;1ª Secretária&quot;, &quot;2ª Secretária&quot;, &quot;1º Secretário&quot;, &quot;2º Secretário&quot;, &quot;Diretor Financeiro&quot;, &quot;Diretor de Comunicação&quot;, &quot;Diretor de Marketing&quot;, &quot;Diretor de Psitacídeos/Exóticos&quot;, &quot;Diretor Jurídico&quot;, &quot;Assessor da Presidência&quot;, &quot;Conselho Deliberativo&quot;, &quot;Conselho Fiscal&quot;]' data-diretoria='[{&quot;cargo&quot;: &quot;Presidente&quot;, &quot;nome&quot;: &quot;Marcelo Bruno Mendes de Melo&quot;, &quot;email&quot;: &quot;marcelordo13164@gmail.com&quot;}, {&quot;cargo&quot;: &quot;Vice-Presidente&quot;, &quot;nome&quot;: &quot;Jardeilson Machado dos Santos&quot;, &quot;email&quot;: &quot;jardeilsonmsantoss@gmail.com&quot;}]'>
+    <div class="cartao">
+      <h2 style="margin-top:0">Corpo diretor</h2>
+      <p class="ajuda">Escolha o cargo na lista (ou “Outro” para digitar), preencha o nome e, se quiser, o e-mail. Use ↑ ↓ para mudar a ordem em que aparecem no site.</p>
+      <div class="tabela-wrap"><table class="tabela-painel tabela-diretoria"><thead><tr><th>Cargo</th><th>Nome</th><th>E-mail</th><th></th></tr></thead><tbody id="dir-linhas"></tbody></table></div>
+      <p id="dir-vazio" class="contador" hidden>Nenhum cargo. Clique em “Incluir cargo”.</p>
+      <div class="acoes" style="margin-top:14px"><button type="button" class="btn btn-contorno btn-pequeno" id="dir-incluir">+ Incluir cargo</button><button type="button" class="btn btn-primario btn-pequeno" id="dir-salvar">Salvar corpo diretor</button><a class="btn-det" href="diretoria.html" target="_blank" rel="noopener" style="align-self:center">Ver página ↗</a></div>
+    </div>
+    <div class="cartao" style="margin-top:20px">
+      <h2 style="margin-top:0">Textos das páginas</h2>
+      <p class="ajuda">Abra a página, clique no texto contornado, altere e clique em <strong>Salvar alterações</strong> na barra de baixo. Para desfazer, use <strong>↺ Texto original</strong>. Valores, PIX, cronograma e tabelas de bitolas/cores não são editados por aqui, porque estão ligados ao pagamento e ao formulário de pedido.</p>
+      <div class="acoes" style="flex-wrap:wrap;gap:8px"><a class="btn btn-contorno btn-pequeno" href="index.html?editar=1" target="_blank" rel="noopener">Início</a><a class="btn btn-contorno btn-pequeno" href="seja-socio.html?editar=1" target="_blank" rel="noopener">Seja sócio</a><a class="btn btn-contorno btn-pequeno" href="anilhas.html?editar=1" target="_blank" rel="noopener">Anilhas</a><a class="btn btn-contorno btn-pequeno" href="revista.html?editar=1" target="_blank" rel="noopener">Revista</a><a class="btn btn-contorno btn-pequeno" href="institucional.html?editar=1" target="_blank" rel="noopener">Quem somos</a><a class="btn btn-contorno btn-pequeno" href="diretoria.html?editar=1" target="_blank" rel="noopener">Corpo diretor (títulos)</a><a class="btn btn-contorno btn-pequeno" href="associados.html?editar=1" target="_blank" rel="noopener">Associados (textos)</a><a class="btn btn-contorno btn-pequeno" href="criatorios.html?editar=1" target="_blank" rel="noopener">Criatórios</a><a class="btn btn-contorno btn-pequeno" href="documentos.html?editar=1" target="_blank" rel="noopener">Documentos</a><a class="btn btn-contorno btn-pequeno" href="regulamentacao.html?editar=1" target="_blank" rel="noopener">Regulamentação</a><a class="btn btn-contorno btn-pequeno" href="links.html?editar=1" target="_blank" rel="noopener">Links</a><a class="btn btn-contorno btn-pequeno" href="contato.html?editar=1" target="_blank" rel="noopener">Contato</a><a class="btn btn-contorno btn-pequeno" href="privacidade.html?editar=1" target="_blank" rel="noopener">Política de Privacidade</a></div>
+    </div>
+    <div class="cartao" style="margin-top:20px">
+      <h2 style="margin-top:0">Últimas alterações</h2>
+      <div class="tabela-wrap"><table class="tabela-painel"><thead><tr><th>Página</th><th>Texto atual</th><th>Quando / quem</th><th></th></tr></thead><tbody id="hist-linhas"></tbody></table></div>
+      <p id="hist-vazio" class="contador" hidden>Nenhuma alteração ainda — o site está com os textos originais.</p>
+      <p class="carregando" hidden>Carregando…</p>
+    </div>
+  </div>
   <div id="aba-socios" class="aba-painel cartao" hidden>
     <div id="clube-login" hidden>
       <p class="ajuda">Esta aba mostra, ao vivo e só para leitura, os sócios do sistema <strong>Clube — Gestão de Associados</strong> (preservebird.netlify.app). Entre com o <strong>mesmo e-mail e senha que você usa naquele sistema</strong>.</p>
@@ -105,6 +126,7 @@
 </main>
 <script src="assets/config.js"></script>
 <script src="assets/socios-clube.js" defer></script>
+<script src="assets/editar-site.js" defer></script>
 <script src="assets/painel.js" defer></script>
 </body>
 </html>

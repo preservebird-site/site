@@ -23,6 +23,7 @@
     if (q === CODIGO) localStorage.setItem(CHAVE, CODIGO);
     if (q === 'sair') localStorage.removeItem(CHAVE);
     liberado = localStorage.getItem(CHAVE) === CODIGO;
+    if (localStorage.getItem('preserve_painel_sessao')) liberado = true;   // logado no painel (ADM/diretoria)
   } catch (e) { liberado = false; }
 
   if (liberado) {

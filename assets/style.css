@@ -370,3 +370,12 @@ body.painel{background:#eef2f8}
 .st-ativo{border-color:#2e9e5b!important;background:#e3f4e8!important}
 .st-inadimplente{border-color:#c9962b!important;background:#fff4cc!important}
 .st-inativo,.st-desligado{border-color:#b23b2e!important;background:#fbe5e2!important}
+
+/* aba Editar site */
+.tabela-diretoria input,.tabela-diretoria select{font:inherit;width:100%;padding:8px 10px;border:1.5px solid var(--borda);border-radius:8px;background:#fff}
+.tabela-diretoria .dir-outro{margin-top:6px}
+.tabela-diretoria td{vertical-align:top}
+.dir-acoes{white-space:nowrap}.dir-acoes .btn-det{margin-right:4px}
+.btn-det.remover{color:#b23b2e;border-color:#e8b4ad}
+.tabela-diretoria select,.tabela-diretoria input{display:block;box-sizing:border-box;min-width:0}
+.tabela-diretoria td:first-child{min-width:220px}
