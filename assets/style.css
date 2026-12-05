@@ -450,3 +450,115 @@ th{font-size:.9rem}
 .hero h1{max-width:22ch}
 @media (max-width:980px){ .hero-grid{grid-template-columns:1fr} .hero-logo{max-width:200px;order:-1} }
 @media (max-width:640px){ .hero-logo{max-width:150px} .marca-texto small{font-size:.7rem;max-width:170px;line-height:1.25} }
+
+/* Usar toda a largura da tela no PC (dez/2026 – ajuste 2) */
+:root{--largura:1280px}
+@media (min-width:1400px){:root{--largura:1440px}}
+@media (min-width:1700px){:root{--largura:1600px}}
+.container{width:100%;box-sizing:border-box;padding:0 clamp(18px,3vw,40px)}
+.secao-cab{max-width:960px}
+.titulo-pagina p{max-width:90ch}
+.hero p.lead{max-width:66ch}
+.tabela-categorias td:first-child,.tabela-categorias th:first-child{white-space:nowrap}
+@media (max-width:640px){.tabela-categorias td:first-child{white-space:normal}}
+.secao-cab{max-width:none}.secao-cab p{max-width:110ch}
+
+/* Criatórios associados */
+.criatorio{position:relative;padding-right:84px}
+.criatorio .selo-preserve{position:absolute;top:16px;right:16px;width:56px;height:56px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.15);background:#fff}
+.criatorio .ir{font-size:.82rem;font-weight:600;color:var(--azul-700)}
+.criatorio h3{font-size:1.2rem;margin:4px 0 2px}
+.criatorio .criador{margin:0 0 10px;color:var(--texto-suave);font-size:.95rem}
+.criatorio .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vazio-criatorios{text-align:center;padding:40px 24px}
+.vazio-criatorios img{border-radius:50%;margin-bottom:8px}
+.anuncio-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:28px;align-items:start}
+.previa-bloco{position:sticky;top:96px}
+.especies-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 16px;padding:6px;border-radius:10px}
+.especies-grade.invalido{outline:2px solid #c0392b}
+@media (max-width:980px){.anuncio-grid{grid-template-columns:1fr}.previa-bloco{position:static;order:-1}}
+
+/* Painel – criatórios */
+.cri-card{margin-bottom:16px}
+.cri-topo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cri-nome{font-size:1.15rem;color:var(--azul-900)}
+.cri-conf{margin:12px 0}
+.cri-card .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+[data-aba] .cri-n{margin-left:6px;padding:1px 8px;font-size:.78rem}
+.cri-n[hidden]{display:none!important}
+
+/* ================= Painel – pedidos de anilhas em cartões ================= */
+.lista-pedidos{display:flex;flex-direction:column;gap:22px;margin-top:8px}
+.ped-card{background:#fff;border:1px solid var(--borda);border-radius:16px;box-shadow:0 2px 10px rgba(0,22,61,.06);overflow:hidden;border-left:6px solid var(--azul-500)}
+.ped-card[data-status="confirmado"]{border-left-color:#6c5ce7}
+.ped-card[data-status="aguardando pagamento"]{border-left-color:#e0a106}
+.ped-card[data-status="pago"]{border-left-color:#2e9e5b}
+.ped-card[data-status="enviado à FOB"],.ped-card[data-status="recebido no clube"]{border-left-color:#0b8fb3}
+.ped-card[data-status="entregue"]{border-left-color:#1d6b3f}
+.ped-cancelado{border-left-color:#c0392b;opacity:.75}
+.ped-topo{display:grid;grid-template-columns:minmax(190px,auto) 1fr minmax(210px,auto);gap:14px 24px;align-items:center;padding:18px 22px;background:linear-gradient(180deg,#f6f9ff,#fff);border-bottom:1px solid var(--borda)}
+.ped-protocolo{display:block;font:700 1.35rem/1.1 ui-monospace,Consolas,monospace;color:var(--azul-950);letter-spacing:.02em}
+.ped-quando{display:block;font-size:.85rem;color:var(--texto-suave);margin-top:4px}
+.ped-nome{display:block;font-size:1.12rem;color:var(--azul-900);text-transform:uppercase;letter-spacing:.01em}
+.ped-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ped-chip{display:inline-block;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--borda);background:#f3f5f9;color:#33405a}
+.ped-chip.verde{background:#e3f4e8;border-color:#9fd5b3;color:#1d6b3f}
+.ped-chip.amarelo{background:#fff4cc;border-color:#ecd07a;color:#7a5a00}
+.ped-chip.vermelho{background:#fbe5e2;border-color:#e8b4ad;color:#9b2c20}
+.ped-chip.mod-ouro{background:#fff3cd;border-color:#e9c46a;color:#7a5a00}
+.ped-chip.mod-prata{background:#eef1f5;border-color:#c5ccd6;color:#3d4757}
+.ped-chip.mod-bronze{background:#f6e7dc;border-color:#dcb08d;color:#7a4519}
+.ped-status{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.ped-rot{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave)}
+.ped-status select{font:600 .95rem var(--fonte);padding:9px 12px;border-radius:10px}
+.ped-etapas{display:flex;list-style:none;margin:0;padding:14px 22px 6px;gap:0;overflow-x:auto}
+.ped-etapas li{flex:1;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:.78rem;color:#8a94a6;text-align:center}
+.ped-etapas li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:#e1e6ef;z-index:0}
+.ped-etapas li:first-child::before{display:none}
+.ped-etapas li.feita::before,.ped-etapas li.atual::before{background:var(--azul-500)}
+.ped-etapas .bola{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#e1e6ef;color:#56627a;position:relative;z-index:1;font-size:.8rem}
+.ped-etapas li.feita .bola{background:var(--azul-500);color:#fff}
+.ped-etapas li.atual .bola{background:var(--ouro);color:var(--azul-950);box-shadow:0 0 0 4px rgba(247,194,26,.3)}
+.ped-etapas li.feita,.ped-etapas li.atual{color:var(--azul-900);font-weight:600}
+.ped-cancel-aviso{margin:12px 22px 0;color:#9b2c20;font-weight:600}
+.ped-corpo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:22px;padding:16px 22px}
+.ped-itens{overflow-x:auto}
+.ped-itens table{width:100%;border-collapse:collapse;font-size:.95rem}
+.ped-itens th{background:#f3f6fb;color:var(--azul-900);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding:10px;text-align:left;border-bottom:1px solid var(--borda)}
+.ped-itens td{padding:10px;border-bottom:1px solid #edf0f5;vertical-align:middle}
+.ped-itens .num{text-align:right;white-space:nowrap}
+.ped-itens tfoot td{border-bottom:0;color:var(--texto-suave);font-size:.88rem}
+.ped-rs{color:var(--texto-suave);font-size:.85rem;margin-right:4px}
+.ped-unit,.ped-val{width:84px;font:600 .95rem var(--fonte);text-align:right;padding:6px 8px;border:1.5px solid var(--borda);border-radius:8px;background:#fff}
+.ped-unit:focus,.ped-val:focus{outline:2px solid var(--azul-500);border-color:transparent}
+.ped-dica{display:block;color:#9b6b00;font-size:.75rem;margin-top:2px}
+.ped-valores{background:#f8fafd;border:1px solid var(--borda);border-radius:14px;padding:16px 18px;align-self:start}
+.ped-linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #dfe5ef}
+.ped-linha > span:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ped-campo{display:flex;align-items:center;gap:6px;color:var(--texto-suave);font-size:.9rem}
+.ped-total{border-bottom:0;padding-top:12px;font-size:1.05rem}
+.ped-total-v{font:700 1.5rem var(--fonte-titulo);color:var(--azul-950)}
+.ped-mini{font:600 .75rem var(--fonte);padding:4px 9px;border-radius:999px;border:1px solid var(--azul-500);background:#fff;color:var(--azul-700);cursor:pointer}
+.ped-mini:hover{background:var(--azul-50)}
+.ped-acoes-val{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ped-rodape{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;padding:14px 22px 18px;border-top:1px solid var(--borda);background:#fcfdff}
+.ped-contato{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;grid-column:1/-1;color:#33405a}
+.ped-obs{margin:0;background:#fff8e1;border-left:4px solid var(--ouro);padding:10px 14px;border-radius:0 10px 10px 0}
+.ped-obs small{display:block;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#7a5a00}
+.ped-rodape .obs-clube{display:flex;flex-direction:column;gap:6px}
+.ped-rodape .obs-clube textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--borda);border-radius:8px}
+.ped-rodape .obs-clube .btn{align-self:flex-start}
+@media (max-width:1000px){
+  .ped-topo{grid-template-columns:1fr 1fr}.ped-status{grid-column:1/-1}
+  .ped-corpo{grid-template-columns:1fr}
+  .ped-rodape{grid-template-columns:1fr}
+}
+@media (max-width:600px){ .ped-topo{grid-template-columns:1fr} .ped-etapas li{min-width:74px;font-size:.7rem} }
+
+/* Pedido: bitola -> pássaro com valor */
+.tabela-itens select[name=especie_sel]{min-width:240px}
+.tabela-itens [name=especie_outra]{margin-top:6px}
+.tabela-itens .num{text-align:right;white-space:nowrap}
+.tabela-itens .preco-unit,.tabela-itens .preco-sub{font-weight:600;color:var(--azul-900)}
+.totais-pedido{text-align:right}
+.totais-pedido small{display:block;color:var(--texto-suave);font-size:.82rem}

@@ -107,6 +107,11 @@
   }
 
   // ------------------------------------------------------------ CADASTRO
+  var pixParam = new URLSearchParams(location.search).get('pix');
+  if (pixParam && /^(ouro|prata|bronze)$/.test(pixParam)) {
+    var abaPix = document.querySelector('[aria-controls="pix-' + pixParam + '"]');
+    if (abaPix) setTimeout(function () { abaPix.click(); var alvo = document.getElementById('pagamento'); if (alvo) alvo.scrollIntoView(); }, 50);
+  }
   var fc = document.getElementById('form-cadastro');
   if (fc) {
     travarSemConfig(fc);
@@ -153,8 +158,8 @@
         var texto = 'Olá! Fiz meu cadastro no site da PRESERVE.\nProtocolo: ' + prot + '\nNome: ' + dados.nome + '\nModalidade: ' + mod;
         sucesso(fc, '<span class="sobrelinha">Cadastro recebido</span><h3>Obrigado, ' + esc(dados.nome.split(' ')[0]) + '!</h3>' +
           '<p>Seu número de protocolo é <strong class="protocolo">' + esc(prot) + '</strong>. Guarde este número.</p>' +
-          '<p><strong>Próximo passo:</strong> pague a anuidade <strong>' + mod + '</strong> logo abaixo e envie o comprovante pelo WhatsApp.</p>' +
-          '<div class="acoes"><a class="btn btn-verde" href="#pagamento" data-modalidade="' + dados.modalidade + '">Ir para o pagamento</a>' +
+          '<p><strong>Próximo passo:</strong> pague a anuidade <strong>' + mod + '</strong> por PIX e envie o comprovante pelo WhatsApp.</p>' +
+          '<div class="acoes"><a class="btn btn-verde" href="' + (document.getElementById('pagamento') ? '' : 'seja-socio.html?pix=' + dados.modalidade) + '#pagamento" data-modalidade="' + dados.modalidade + '">Ir para o pagamento</a>' +
           '<a class="btn btn-contorno" target="_blank" rel="noopener" href="https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto) + '">Avisar pelo WhatsApp</a></div>');
         var ir = document.querySelector('[data-modalidade]');
         if (ir) ir.addEventListener('click', function () { var b = document.querySelector('[aria-controls="pix-' + dados.modalidade + '"]'); if (b) b.click(); });
@@ -167,45 +172,71 @@
   // ------------------------------------------------------------ PEDIDO DE ANILHAS
   var fp = document.getElementById('form-pedido');
   if (fp) {
-    var BITOLAS = ['2,00','2,20','2,50','2,70','3,00','3,20','3,40','3,50','3,70','3,80','4,00','4,20','4,30','4,50','4,80','5,00','5,50','6,00','6,50','7,00','7,50','8,00','8,50','9,00','9,50','10,00','11,00','12,00','13,00','15,00'];
+    var PRECOS_P = []; try { PRECOS_P = JSON.parse(fp.getAttribute('data-precos') || '[]'); } catch (e) {}
+    var MESES_N = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    var MES_ATUAL = parseInt(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(5, 7), 10) - 1;
+    $$('[data-mes-preco]', fp).forEach(function (x) { x.textContent = MESES_N[MES_ATUAL]; });
+    var brl = function (v) { return v == null ? '—' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+    var numB = function (b) { return parseFloat(String(b).replace(',', '.')); };
+    var precoDe = function (b) {
+      var n = numB(b);
+      for (var i = 0; i < PRECOS_P.length; i++) if (PRECOS_P[i].bitolas.some(function (x) { return Math.abs(x - n) < 0.001; })) return PRECOS_P[i].mes[MES_ATUAL];
+      return null;
+    };
+    // bitolas da tabela da FOB e aves de cada bitola
+    var AVES = {};
+    TAB_ESPECIES.forEach(function (x) { var b = bitFmt(x[0]); (AVES[b] = AVES[b] || []).push(x[1]); });
+    var BITOLAS = Object.keys(AVES).sort(function (a, b) { return numB(a) - numB(b); });
+    BITOLAS.forEach(function (b) { AVES[b] = AVES[b].filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, c) { return a.localeCompare(c, 'pt-BR'); }); });
     var corpo = $('#itens-pedido tbody', fp);
     var modelo = function () {
       var tr = document.createElement('tr');
       tr.innerHTML =
+        '<td data-rot="Bitola"><select name="bitola" required aria-label="Bitola"><option value="">Selecione…</option>' + BITOLAS.map(function (b) { return '<option value="' + b + '">' + b + ' mm</option>'; }).join('') + '</select></td>' +
+        '<td data-rot="Pássaro (espécie)"><select name="especie_sel" required disabled aria-label="Pássaro"><option value="">Escolha a bitola primeiro</option></select>' +
+        '<input name="especie_outra" maxlength="80" placeholder="Digite o nome do pássaro" aria-label="Outro pássaro" hidden></td>' +
         '<td data-rot="Tipo"><select name="tipo" required aria-label="Tipo de anel"><option value="aluminio">Alumínio</option><option value="aco">Aço</option></select></td>' +
-        '<td data-rot="Bitola"><select name="bitola" required aria-label="Bitola"><option value="">Bitola…</option>' + BITOLAS.map(function (b) { return '<option value="' + b + '">' + b + ' mm</option>'; }).join('') + '</select></td>' +
-        '<td data-rot="Pássaro (espécie)"><input name="especie" list="lista-especies" required maxlength="80" placeholder="Ex.: Calopsita" aria-label="Espécie"></td>' +
         '<td data-rot="Quantidade"><input name="quantidade" type="number" inputmode="numeric" min="10" step="5" required placeholder="20" aria-label="Quantidade"></td>' +
+        '<td data-rot="Valor unit." class="num preco-unit">—</td>' +
+        '<td data-rot="Subtotal" class="num preco-sub">—</td>' +
         '<td class="td-remover"><button type="button" class="remover" aria-label="Remover linha">✕ Remover</button></td>';
-      var bit = $('[name=bitola]', tr), qtd = $('[name=quantidade]', tr);
+      var bit = $('[name=bitola]', tr), qtd = $('[name=quantidade]', tr), ave = $('[name=especie_sel]', tr), outra = $('[name=especie_outra]', tr), tipo = $('[name=tipo]', tr);
       var regra = function () {
-        var b = parseFloat((bit.value || '0').replace(',', '.'));
+        var b = numB(bit.value || '0');
         var min = b && b <= 4.0 ? 20 : 10; qtd.min = min; qtd.placeholder = String(min);
-        var q = parseInt(qtd.value, 10);
-        var msg = '';
+        var q = parseInt(qtd.value, 10), msg = '';
         if (qtd.value !== '') {
           if (q % 5 !== 0) msg = 'Use múltiplos de 5';
           else if (q < min) msg = 'Mínimo de ' + min + ' anilhas para esta bitola';
         }
         qtd.setCustomValidity(msg); qtd.title = msg;
+        var p = bit.value && tipo.value === 'aluminio' ? precoDe(bit.value) : null;
+        tr.dataset.preco = p == null ? '' : p;
+        $('.preco-unit', tr).textContent = !bit.value ? '—' : (p == null ? 'a confirmar' : brl(p));
+        $('.preco-sub', tr).textContent = p != null && q > 0 ? brl(Math.round(p * q * 100) / 100) : '—';
         atualizarTotal();
       };
-      bit.addEventListener('change', function () { bit.dataset.manual = '1'; regra(); });
-      qtd.addEventListener('input', regra);
-      var esp = $('[name=especie]', tr);
-      esp.addEventListener('change', function () {
-        var q = norm(esp.value); if (!q) return;
-        var achados = TAB_ESPECIES.filter(function (x) { return norm(x[1]) === q; });
-        var bits = achados.map(function (x) { return bitFmt(x[0]); }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-        if (bits.length === 1 && (!bit.value || !bit.dataset.manual)) { bit.value = bits[0]; regra(); esp.title = 'Bitola pela tabela da FOB: ' + bits[0] + ' mm'; }
-        else if (bits.length > 1) { esp.title = 'Esta espécie tem mais de uma bitola na tabela: ' + bits.join(' ou ') + ' mm. Escolha a bitola.'; }
+      bit.addEventListener('change', function () {
+        var lista = AVES[bit.value] || [], p = precoDe(bit.value);
+        ave.innerHTML = '<option value="">' + (bit.value ? 'Selecione…' : 'Escolha a bitola primeiro') + '</option>' +
+          lista.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + (p != null ? ' — ' + brl(p) : '') + '</option>'; }).join('') +
+          (bit.value ? '<option value="__outra">Outro pássaro (digitar)…</option>' : '');
+        ave.disabled = !bit.value; outra.hidden = true; outra.required = false; outra.value = '';
+        regra();
       });
+      ave.addEventListener('change', function () { var o = ave.value === '__outra'; outra.hidden = !o; outra.required = o; if (o) outra.focus(); });
+      qtd.addEventListener('input', regra); tipo.addEventListener('change', regra);
       $('.remover', tr).addEventListener('click', function () { if ($$('tr', corpo).length > 1) { tr.remove(); atualizarTotal(); } });
       corpo.appendChild(tr);
     };
     function atualizarTotal() {
-      var t = 0; $$('[name=quantidade]', corpo).forEach(function (q) { t += parseInt(q.value, 10) || 0; });
+      var t = 0, v = 0, falta = false;
+      $$('tr', corpo).forEach(function (tr) {
+        var q = parseInt($('[name=quantidade]', tr).value, 10) || 0; t += q;
+        if (q) { if (tr.dataset.preco !== '' && tr.dataset.preco != null) v += Number(tr.dataset.preco) * q; else falta = true; }
+      });
       $('#total-anilhas', fp).textContent = t;
+      $('#total-valor', fp).textContent = (v || !falta ? (Math.round(v * 100) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'a confirmar') + (falta && v ? ' + itens a confirmar' : '');
     }
     modelo();
     $('#adicionar-item', fp).addEventListener('click', modelo);
@@ -252,7 +283,8 @@
         entrega: ($('[name=entrega]:checked', fp) || {}).value, observacoes: $('[name=observacoes]', fp).value.trim(),
         aceite_lgpd: !!$('[name=aceite_lgpd]', fp).checked, site: $('[name=site]', fp).value,
         itens: $$('tr', corpo).map(function (tr) {
-          return { tipo: $('[name=tipo]', tr).value, bitola: $('[name=bitola]', tr).value, especie: $('[name=especie]', tr).value.trim(), quantidade: parseInt($('[name=quantidade]', tr).value, 10) };
+          var sel = $('[name=especie_sel]', tr).value;
+          return { tipo: $('[name=tipo]', tr).value, bitola: $('[name=bitola]', tr).value, especie: (sel === '__outra' ? $('[name=especie_outra]', tr).value : sel).trim(), quantidade: parseInt($('[name=quantidade]', tr).value, 10) };
         })
       };
       var btn = $('button[type=submit]', fp); btn.disabled = true; btn.textContent = 'Enviando…';
@@ -268,6 +300,110 @@
       } catch (e) {
         mostrarErro(fp, e.message); btn.disabled = false; btn.textContent = 'Enviar pedido';
       }
+    });
+  }
+
+  // ------------------------------------------------------------ CRIATÓRIOS (lista pública + anúncio)
+  function cartaoCriatorio(c) {
+    var card = document.createElement('div'); card.className = 'cartao criatorio';
+    card.setAttribute('data-especies', (c.especies || []).join('|'));
+    var selo = document.createElement('img'); selo.className = 'selo-preserve'; selo.src = 'img/logo-128.png'; selo.alt = 'Criatório associado à PRESERVE'; selo.width = 56; selo.height = 56;
+    var topo = document.createElement('span'); topo.className = 'ir';
+    topo.textContent = (c.ir ? c.ir.replace(/^IR[\s\-]*/i, 'IR ') + ' · ' : '') + 'Criatório associado PRESERVE';
+    var h = document.createElement('h3'); h.textContent = c.nome_criatorio || '';
+    var quem = document.createElement('p'); quem.className = 'criador';
+    quem.textContent = [c.criador, [c.cidade, c.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ');
+    var tags = document.createElement('div'); tags.className = 'tags';
+    (c.especies || []).forEach(function (e) { var t = document.createElement('span'); t.textContent = e; tags.appendChild(t); });
+    var links = document.createElement('div'); links.className = 'links';
+    var z = digitos(c.whatsapp);
+    if (z) {
+      if (z.length <= 11) z = '55' + z;
+      var a = document.createElement('a'); a.className = 'btn btn-verde btn-pequeno'; a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://wa.me/' + z; var l = z.slice(2);
+      a.textContent = 'WhatsApp ' + (l.length === 11 ? '(' + l.slice(0, 2) + ') ' + l.slice(2, 7) + '-' + l.slice(7) : l.length === 10 ? '(' + l.slice(0, 2) + ') ' + l.slice(2, 6) + '-' + l.slice(6) : l);
+      links.appendChild(a);
+    }
+    if (c.instagram && /^[A-Za-z0-9._]{1,30}$/.test(c.instagram)) {
+      var ig = document.createElement('a'); ig.className = 'btn btn-contorno btn-pequeno'; ig.target = '_blank'; ig.rel = 'noopener';
+      ig.href = 'https://www.instagram.com/' + c.instagram + '/'; ig.textContent = '@' + c.instagram; links.appendChild(ig);
+    }
+    [selo, topo, h, quem, tags, links].forEach(function (x) { card.appendChild(x); });
+    return card;
+  }
+
+  var listaCri = document.getElementById('lista-criatorios');
+  if (listaCri) {
+    var selCri = document.getElementById('filtro-especie'), contCri = document.getElementById('contador-criatorios');
+    var vazioCri = document.getElementById('criatorios-vazio'), carregCri = document.getElementById('criatorios-carregando');
+    var filtrarCri = function () {
+      var v = selCri.value, n = 0, cards = listaCri.querySelectorAll('.criatorio');
+      cards.forEach(function (c) { var ok = !v || (c.getAttribute('data-especies') || '').split('|').indexOf(v) > -1; c.hidden = !ok; if (ok) n++; });
+      contCri.textContent = cards.length ? n + ' criatório' + (n === 1 ? '' : 's') : '';
+      vazioCri.hidden = cards.length > 0;
+    };
+    selCri.addEventListener('change', filtrarCri);
+    var cab = { 'Content-Type': 'application/json', apikey: CHAVE };
+    if (/^eyJ/.test(CHAVE)) cab.Authorization = 'Bearer ' + CHAVE;
+    fetch(URL_SB + '/rest/v1/rpc/criatorios_publicados', { method: 'POST', headers: cab, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; })
+      .then(function (dados) {
+        var esp = {};
+        (dados || []).forEach(function (c) { listaCri.appendChild(cartaoCriatorio(c)); (c.especies || []).forEach(function (e) { esp[e] = 1; }); });
+        Object.keys(esp).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).forEach(function (e) {
+          var o = document.createElement('option'); o.value = e; o.textContent = e; selCri.appendChild(o);
+        });
+        selCri.closest('.filtro').hidden = !(dados || []).length;
+        if (carregCri) carregCri.hidden = true;
+        filtrarCri();
+      });
+  }
+
+  var fa = document.getElementById('form-criatorio');
+  if (fa && !travarSemConfig(fa)) {
+    var cpfA = $('[name=cpf]', fa), zapA = $('[name=whatsapp]', fa);
+    mascara(cpfA, 'cpf'); mascara(zapA, 'tel');
+    cpfA.addEventListener('blur', function () { cpfA.setCustomValidity(cpfValido(cpfA.value) ? '' : 'CPF inválido'); });
+    var especiesA = function () {
+      var lista = $$('[name=especie]:checked', fa).map(function (c) { return c.value; });
+      ($('[name=outras]', fa).value || '').split(/[,;\n]/).forEach(function (x) { x = x.trim(); if (x) lista.push(x.charAt(0).toUpperCase() + x.slice(1)); });
+      return lista;
+    };
+    var previa = document.getElementById('previa-criatorio');
+    var atualizarPrevia = function () {
+      if (!previa) return;
+      var d = new FormData(fa);
+      previa.innerHTML = '';
+      previa.appendChild(cartaoCriatorio({
+        nome_criatorio: d.get('nome_criatorio') || 'Nome do seu criatório', criador: d.get('criador') || 'Seu nome',
+        ir: d.get('ir'), cidade: d.get('cidade'), uf: String(d.get('uf') || '').toUpperCase(), especies: especiesA(),
+        whatsapp: d.get('whatsapp'), instagram: String(d.get('instagram') || '').replace(/^@|^https?:\/\/(www\.)?instagram\.com\/|\/.*$/g, '')
+      }));
+    };
+    fa.addEventListener('input', atualizarPrevia); fa.addEventListener('change', atualizarPrevia); atualizarPrevia();
+    fa.addEventListener('submit', async function (ev) {
+      ev.preventDefault(); limparErro(fa);
+      cpfA.setCustomValidity(cpfValido(cpfA.value) ? '' : 'CPF inválido');
+      var tel = digitos(zapA.value); zapA.setCustomValidity(tel.length >= 10 ? '' : 'WhatsApp inválido');
+      var esp = especiesA();
+      var caixa = $('.especies-grade', fa);
+      if (!marcarInvalido(fa)) { mostrarErro(fa, 'Confira os campos destacados em vermelho.'); return; }
+      if (!esp.length) { caixa.classList.add('invalido'); mostrarErro(fa, 'Marque ao menos uma espécie que você cria.'); return; }
+      caixa.classList.remove('invalido');
+      if ($('[name=site]', fa).value) return;
+      var d = new FormData(fa);
+      var dados = { nome_criatorio: d.get('nome_criatorio'), criador: d.get('criador'), cpf: digitos(d.get('cpf')), ir: d.get('ir'),
+        email: d.get('email'), whatsapp: '55' + tel, instagram: d.get('instagram'), cidade: d.get('cidade'), uf: d.get('uf'),
+        especies: esp, aceite: !!d.get('aceite') };
+      var btn = $('button[type=submit]', fa); btn.disabled = true; btn.textContent = 'Enviando…';
+      try {
+        await rpc('anunciar_criatorio', dados);
+        sucesso(fa, '<span class="sobrelinha">Anúncio recebido</span><h3>Obrigado, ' + esc(String(dados.criador).split(' ')[0]) + '!</h3>' +
+          '<p>A diretoria vai conferir se você é associado e, em seguida, o anúncio do <strong>' + esc(dados.nome_criatorio) + '</strong> aparece na página de criatórios.</p>' +
+          '<div class="acoes"><a class="btn btn-primario" href="criatorios.html">Ver criatórios</a></div>');
+        if (previa) previa.closest('.previa-bloco').hidden = true;
+      } catch (e) { mostrarErro(fa, e.message); btn.disabled = false; btn.textContent = 'Enviar anúncio'; }
     });
   }
 })();
