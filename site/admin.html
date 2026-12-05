@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel da Diretoria | PRESERVE</title>
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="painel">
+<div class="topo"><div class="container">
+  <a class="marca" href="index.html"><span class="marca-icone"><img src="img/logo-128.png" alt="" width="44" height="44"></span><span class="marca-texto"><strong>PRESERVE</strong><small>Painel da Diretoria</small></span></a>
+</div></div>
+
+<main id="conteudo">
+<div id="painel-aviso" class="aviso verde aviso-flutuante" hidden role="status"></div>
+
+<!-- LOGIN -->
+<section id="tela-login" class="secao"><div class="container" style="max-width:440px">
+  <form id="form-login" class="cartao formulario" autocomplete="on">
+    <h1 style="font-size:1.7rem;margin-top:0">Acesso da diretoria</h1>
+    <p class="ajuda">Área restrita aos administradores do clube.</p>
+    <label>Usuário<input id="login-email" name="username" required autocomplete="username" placeholder="nome.sobrenome" autocapitalize="none" spellcheck="false"></label>
+    <label style="margin-top:12px">Senha<input id="login-senha" type="password" required autocomplete="current-password"></label>
+    <div id="login-erro" class="aviso vermelho" hidden role="alert"></div>
+    <div class="acoes"><button class="btn btn-primario" type="submit">Entrar</button><button class="btn btn-contorno btn-pequeno" type="button" id="esqueci">Esqueci minha senha</button></div>
+  </form>
+</div></section>
+
+<!-- NOVA SENHA -->
+<section id="tela-senha" class="secao" hidden><div class="container" style="max-width:440px">
+  <form id="form-senha" class="cartao formulario">
+    <h1 style="font-size:1.7rem;margin-top:0">Nova senha</h1>
+    <label>Nova senha (mínimo 8 caracteres)<input id="nova-senha" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label style="margin-top:12px">Repita a nova senha<input id="nova-senha2" type="password" required minlength="8" autocomplete="new-password"></label>
+    <div id="senha-erro" class="aviso vermelho" hidden role="alert"></div>
+    <div class="acoes"><button class="btn btn-primario" type="submit">Salvar senha</button><button class="btn btn-contorno btn-pequeno" type="button" id="cancelar-senha">Cancelar</button></div>
+  </form>
+</div></section>
+
+<!-- PAINEL -->
+<section id="tela-painel" class="secao" hidden><div class="container container-largo">
+  <div class="painel-topo">
+    <div><span class="sobrelinha">Painel da Diretoria</span><h1 style="font-size:1.8rem;margin:0">Cadastros e pedidos</h1></div>
+    <div class="painel-usuario"><span id="usuario"></span><button class="btn btn-contorno btn-pequeno" type="button" id="atualizar">↻ Atualizar</button><button class="btn btn-contorno btn-pequeno" type="button" id="trocar-senha">Trocar senha</button><button class="btn btn-verde btn-pequeno" type="button" id="sair">Sair</button></div>
+  </div>
+  <div class="abas" role="tablist">
+    <button type="button" role="tab" data-aba="cadastros" aria-selected="true">Cadastros de associados</button>
+    <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
+    <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
+    <button type="button" role="tab" data-aba="criatorios" aria-selected="false">Criatórios <span class="cri-n chip st-novo" hidden></span></button>
+    <button type="button" role="tab" data-aba="socios" aria-selected="false">Sócios do Clube</button>
+    <button type="button" role="tab" data-aba="editar" aria-selected="false" hidden>✏️ Editar site</button>
+  </div>
+
+  <div id="aba-cadastros" class="aba-painel cartao">
+    <div class="resumo" id="resumo-cad"></div>
+    <div class="filtro"><input id="f-cad-busca" type="search" placeholder="Buscar nome, CPF, protocolo, cidade…"><select id="f-cad-status"><option value="">Todos os status</option><option value="novo">novo</option><option value="em análise">em análise</option><option value="aprovado">aprovado</option><option value="pago">pago</option><option value="recusado">recusado</option></select><select id="f-cad-mod"><option value="">Todas as modalidades</option><option value="ouro">Ouro</option><option value="prata">Prata</option><option value="bronze">Bronze</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-cad">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div class="tabela-wrap"><table id="tab-cad" class="tabela-painel"><thead><tr><th>Protocolo</th><th>Recebido em</th><th>Nome</th><th>Modalidade</th><th>Cidade</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p id="vazio-cad" class="contador" hidden>Nenhum cadastro encontrado.</p>
+  </div>
+
+  <div id="aba-pedidos" class="aba-painel cartao" hidden data-precos='[{&quot;bitolas&quot;: [2.0, 2.2, 2.5, 2.7, 3.0, 3.2, 3.4, 3.5], &quot;mes&quot;: [1.74, 1.8, 1.87, 1.94, 2.3, 2.67, 2.67, 2.67, 2.3, 1.87, 1.74, 1.74]}, {&quot;bitolas&quot;: [3.7, 3.8, 4.0, 4.2, 4.3, 4.5], &quot;mes&quot;: [1.99, 2.04, 2.13, 2.21, 2.61, 3.04, 3.04, 3.04, 2.61, 2.13, 1.99, 1.99]}, {&quot;bitolas&quot;: [4.8, 5.0, 5.5], &quot;mes&quot;: [2.17, 2.25, 2.33, 2.43, 2.86, 3.33, 3.33, 3.33, 2.86, 2.33, 2.17, 2.17]}, {&quot;bitolas&quot;: [6.0], &quot;mes&quot;: [2.4, 2.49, 2.59, 3.19, 3.35, 3.7, 3.7, 3.7, 3.35, 2.59, 2.4, 2.4]}, {&quot;bitolas&quot;: [6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0], &quot;mes&quot;: [3.62, 3.75, 3.89, 4.05, 4.23, 5.62, 5.62, 5.62, 4.23, 3.89, 3.62, 3.62]}, {&quot;bitolas&quot;: [11.0, 12.0, 13.0], &quot;mes&quot;: [3.81, 4.0, 4.16, 4.31, 5.15, 5.98, 5.98, 5.98, 5.15, 4.16, 3.81, 3.81]}, {&quot;bitolas&quot;: [15.0], &quot;mes&quot;: [5.98, 6.2, 6.38, 6.68, 6.96, 7.82, 7.82, 7.82, 6.96, 6.38, 5.98, 5.98]}]' data-frete-fob="74.90" data-pix="49.978.106/0001-53">
+    <div class="resumo" id="resumo-ped"></div>
+    <div class="filtro"><input id="f-ped-busca" type="search" placeholder="Buscar nome, CPF, protocolo, espécie…"><select id="f-ped-status"><option value="">Todos os status</option><option value="novo">novo</option><option value="confirmado">confirmado</option><option value="aguardando pagamento">aguardando pagamento</option><option value="pago">pago</option><option value="enviado à FOB">enviado à FOB</option><option value="recebido no clube">recebido no clube</option><option value="entregue">entregue</option><option value="cancelado">cancelado</option></select><select id="f-ped-mes"><option value="">Todos os meses</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-ped">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <p class="aviso" id="aviso-socio-ped" hidden>Para ver o <strong>nº do sócio</strong> de cada pedido, conecte-se ao sistema do Clube na aba <strong>Sócios do Clube</strong> e depois clique em ↻ Atualizar.</p>
+    <div id="lista-ped" class="lista-pedidos"></div>
+    <p class="contador" id="total-ped"></p>
+    <p id="vazio-ped" class="contador" hidden>Nenhum pedido encontrado.</p>
+  </div>
+
+  <div id="aba-bitolas" class="aba-painel cartao" hidden>
+    <p class="ajuda">Soma das anilhas pedidas por bitola e tipo, sem os pedidos cancelados. Use para montar o pedido do clube à FOB.</p>
+    <div class="filtro"><select id="f-bit-mes"><option value="">Todos os meses</option></select><span class="contador" id="total-bit"></span><button class="btn btn-contorno btn-pequeno" type="button" id="exp-bit">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div class="tabela-wrap"><table id="tab-bit" class="tabela-painel"><thead><tr><th>Mês</th><th>Tipo</th><th>Bitola</th><th>Quantidade</th><th>Pedidos</th></tr></thead><tbody></tbody></table></div>
+    <p id="vazio-bit" class="contador" hidden>Nenhum pedido no período.</p>
+  </div>
+
+  <div id="aba-editar" class="aba-painel" hidden data-cargos='[&quot;Presidente&quot;, &quot;Vice-Presidente&quot;, &quot;1ª Secretária&quot;, &quot;2ª Secretária&quot;, &quot;1º Secretário&quot;, &quot;2º Secretário&quot;, &quot;Diretor Financeiro&quot;, &quot;Diretor de Comunicação&quot;, &quot;Diretor de Marketing&quot;, &quot;Diretor de Psitacídeos/Exóticos&quot;, &quot;Diretor Jurídico&quot;, &quot;Assessor da Presidência&quot;, &quot;Conselho Deliberativo&quot;, &quot;Conselho Fiscal&quot;]' data-diretoria='[{&quot;cargo&quot;: &quot;Presidente&quot;, &quot;nome&quot;: &quot;Marcelo Bruno Mendes de Melo&quot;, &quot;email&quot;: &quot;marcelordo13164@gmail.com&quot;}, {&quot;cargo&quot;: &quot;Vice-Presidente&quot;, &quot;nome&quot;: &quot;Jardeilson Machado dos Santos&quot;, &quot;email&quot;: &quot;jardeilsonmsantoss@gmail.com&quot;}]'>
+    <div class="cartao">
+      <h2 style="margin-top:0">Corpo diretor</h2>
+      <p class="ajuda">Escolha o cargo na lista (ou “Outro” para digitar), preencha o nome e, se quiser, o e-mail. Use ↑ ↓ para mudar a ordem em que aparecem no site.</p>
+      <div class="tabela-wrap"><table class="tabela-painel tabela-diretoria"><thead><tr><th>Cargo</th><th>Nome</th><th>E-mail</th><th></th></tr></thead><tbody id="dir-linhas"></tbody></table></div>
+      <p id="dir-vazio" class="contador" hidden>Nenhum cargo. Clique em “Incluir cargo”.</p>
+      <div class="acoes" style="margin-top:14px"><button type="button" class="btn btn-contorno btn-pequeno" id="dir-incluir">+ Incluir cargo</button><button type="button" class="btn btn-primario btn-pequeno" id="dir-salvar">Salvar corpo diretor</button><a class="btn-det" href="diretoria.html" target="_blank" rel="noopener" style="align-self:center">Ver página ↗</a></div>
+    </div>
+    <div class="cartao" style="margin-top:20px">
+      <h2 style="margin-top:0">Editar páginas</h2>
+      <p class="ajuda">Escolha a página. Ela abre em <strong>modo edição</strong>, onde você pode:</p>
+      <ul class="lista-check ajuda">
+        <li><strong>Textos:</strong> clique no texto contornado e altere. Aparece uma barra com <strong>negrito, itálico, sublinhado, tamanho da letra, cores e link</strong> (pinte o trecho antes).</li>
+        <li><strong>Ocultar partes:</strong> passe o mouse sobre um bloco ou cartão e clique em <strong>🗑 Ocultar este bloco</strong>. Ele fica marcado “OCULTO NO SITE” só para você e some para os visitantes. Dá para mostrar de novo.</li>
+        <li><strong>Adicionar:</strong> passe o mouse num bloco e clique em <strong>+ Seção abaixo</strong>. A seção nova aceita título, texto, <strong>imagem</strong>, <strong>botão</strong> e estilo (normal, fundo claro, destaque azul ou aviso).</li>
+        <li><strong>Imagens:</strong> clique numa imagem do site para trocar por outra do seu computador ou celular.</li>
+      </ul>
+      <p class="ajuda">Textos são gravados ao clicar em <strong>Salvar alterações</strong>; ocultar, imagens e seções novas são gravados na hora. Tudo pode ser desfeito em “Últimas alterações”, aqui embaixo. Valores, PIX, cronograma e tabelas de bitolas/cores não mudam por aqui, porque estão ligados ao pagamento e ao pedido.</p>
+      <div class="acoes" style="flex-wrap:wrap;gap:8px"><a class="btn btn-contorno btn-pequeno" href="index.html?editar=1" target="_blank" rel="noopener">Início</a><a class="btn btn-contorno btn-pequeno" href="seja-socio.html?editar=1" target="_blank" rel="noopener">Seja sócio</a><a class="btn btn-contorno btn-pequeno" href="cadastro-socio.html?editar=1" target="_blank" rel="noopener">Cadastro de sócio</a><a class="btn btn-contorno btn-pequeno" href="anilhas.html?editar=1" target="_blank" rel="noopener">Anilhas</a><a class="btn btn-contorno btn-pequeno" href="pedido-anilhas.html?editar=1" target="_blank" rel="noopener">Pedido de anilhas</a><a class="btn btn-contorno btn-pequeno" href="revista.html?editar=1" target="_blank" rel="noopener">Revista</a><a class="btn btn-contorno btn-pequeno" href="institucional.html?editar=1" target="_blank" rel="noopener">Quem somos</a><a class="btn btn-contorno btn-pequeno" href="diretoria.html?editar=1" target="_blank" rel="noopener">Corpo diretor (títulos)</a><a class="btn btn-contorno btn-pequeno" href="associados.html?editar=1" target="_blank" rel="noopener">Associados (textos)</a><a class="btn btn-contorno btn-pequeno" href="criatorios.html?editar=1" target="_blank" rel="noopener">Criatórios</a><a class="btn btn-contorno btn-pequeno" href="anunciar-criatorio.html?editar=1" target="_blank" rel="noopener">Anuncie seu criatório</a><a class="btn btn-contorno btn-pequeno" href="documentos.html?editar=1" target="_blank" rel="noopener">Documentos</a><a class="btn btn-contorno btn-pequeno" href="regulamentacao.html?editar=1" target="_blank" rel="noopener">Regulamentação</a><a class="btn btn-contorno btn-pequeno" href="links.html?editar=1" target="_blank" rel="noopener">Links</a><a class="btn btn-contorno btn-pequeno" href="contato.html?editar=1" target="_blank" rel="noopener">Contato</a><a class="btn btn-contorno btn-pequeno" href="privacidade.html?editar=1" target="_blank" rel="noopener">Política de Privacidade</a></div>
+    </div>
+    <div class="cartao" style="margin-top:20px">
+      <h2 style="margin-top:0">Últimas alterações</h2>
+      <div class="tabela-wrap"><table class="tabela-painel"><thead><tr><th>Página</th><th>Texto atual</th><th>Quando / quem</th><th></th></tr></thead><tbody id="hist-linhas"></tbody></table></div>
+      <p id="hist-vazio" class="contador" hidden>Nenhuma alteração ainda — o site está com os textos originais.</p>
+      <p class="carregando" hidden>Carregando…</p>
+    </div>
+  </div>
+  <div id="aba-criatorios" class="aba-painel cartao" hidden>
+    <p class="ajuda">Anúncios enviados pelos associados na página <a href="anunciar-criatorio.html" target="_blank" rel="noopener">Anuncie seu criatório</a>. Confira se é sócio (pelo CPF) e clique em <strong>Publicar no site</strong>. Só os publicados aparecem na página <a href="criatorios.html" target="_blank" rel="noopener">Criatórios</a>.</p>
+    <div class="resumo" id="resumo-cri"></div>
+    <div class="filtro"><select id="f-cri-status"><option value="aguardando">Aguardando aprovação</option><option value="publicado">Publicados</option><option value="recusado">Recusados</option><option value="retirado">Retirados do site</option><option value="">Todos</option></select></div>
+    <p class="aviso" id="cri-aviso-socio" hidden>Para conferir automaticamente se o anunciante é sócio, conecte-se na aba <strong>Sócios do Clube</strong> e depois clique em ↻ Atualizar.</p>
+    <p class="carregando" hidden>Carregando…</p>
+    <div id="cri-lista"></div>
+    <p id="cri-vazio" class="contador" hidden>Nenhum anúncio nesta situação.</p>
+  </div>
+  <div id="aba-socios" class="aba-painel cartao" hidden>
+    <div id="clube-login" hidden>
+      <p class="ajuda">Esta aba mostra, ao vivo e só para leitura, os sócios do sistema <strong>Clube — Gestão de Associados</strong> (preservebird.netlify.app). Entre com o <strong>mesmo e-mail e senha que você usa naquele sistema</strong>.</p>
+      <form id="form-clube" class="form-clube">
+        <label>E-mail do sistema do Clube<input id="clube-email" type="email" autocomplete="username" required></label>
+        <label>Senha<input id="clube-senha" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-verde btn-pequeno" type="submit">Conectar</button>
+      </form>
+      <p id="clube-erro" class="aviso vermelho" hidden></p>
+    </div>
+    <div id="clube-conteudo" hidden>
+      <p class="ajuda"><span id="clube-quem"></span> · Para incluir ou alterar sócios, use o <a href="https://preservebird.netlify.app/" target="_blank" rel="noopener">sistema do Clube</a>. <button type="button" class="btn-det" id="clube-sair">Desconectar</button></p>
+      <div class="resumo" id="resumo-soc"></div>
+      <div class="filtro"><input id="f-soc-busca" type="search" placeholder="Buscar nº, nome, CPF, cidade…"><select id="f-soc-sit"><option value="">Todas as situações</option></select><select id="f-soc-cat"><option value="">Todas as categorias</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-soc">⬇ Exportar Excel (CSV)</button></div>
+      <p class="carregando" hidden>Carregando…</p>
+      <div class="tabela-wrap"><table id="tab-soc" class="tabela-painel"><thead><tr><th>Nº</th><th>Nome</th><th>Categoria</th><th>Situação</th><th>Cidade</th><th>WhatsApp</th><th>Ano taxa</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p class="contador" id="total-soc"></p>
+      <p id="clube-vazio" class="contador" hidden></p>
+    </div>
+  </div>
+</div></section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/socios-clube.js" defer></script>
+<script src="assets/editar-site.js" defer></script>
+<script src="assets/painel-criatorios.js" defer></script>
+<script src="assets/painel-pedidos.js" defer></script>
+<script src="assets/painel.js" defer></script>
+</body>
+</html>
