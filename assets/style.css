@@ -379,3 +379,9 @@ body.painel{background:#eef2f8}
 .btn-det.remover{color:#b23b2e;border-color:#e8b4ad}
 .tabela-diretoria select,.tabela-diretoria input{display:block;box-sizing:border-box;min-width:0}
 .tabela-diretoria td:first-child{min-width:220px}
+
+/* chamada para o formulário de pedido (página Anilhas) */
+.chamada-pedido{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:32px}
+.chamada-pedido > div{flex:1 1 420px}
+.chamada-pedido h2{margin:.2em 0 .3em}
+.btn-grande{font-size:1.1rem;padding:16px 30px}
