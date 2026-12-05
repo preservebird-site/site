@@ -86,14 +86,19 @@
     var linhas = await api('conteudo_site?select=chave,pagina,valor,atualizado_em,atualizado_por&order=atualizado_em.desc&limit=30');
     $('#hist-vazio').hidden = linhas.length > 0;
     linhas.forEach(function (l) {
-      var txt = l.chave === 'diretoria' ? 'Corpo diretor (' + ((l.valor && l.valor.lista) || []).length + ' cargos)' : semTags(l.valor && (l.valor.html || l.valor.texto));
+      var v = l.valor || {}, txt;
+      if (l.chave === 'diretoria') txt = 'Corpo diretor (' + (v.lista || []).length + ' cargos)';
+      else if (v.oculto) txt = '🚫 Bloco ocultado';
+      else if (v.secao) txt = '➕ Seção nova: ' + (semTags(v.secao.titulo) || semTags(v.secao.texto) || '(sem texto)') + (v.secao.img ? ' · com imagem' : '');
+      else if (v.src) txt = '🖼 Imagem trocada';
+      else txt = semTags(v.html || v.texto);
       var pag = l.pagina === 'geral' ? 'Rodapé (todas)' : l.pagina;
       tb.appendChild(el('tr', {}, [
         el('td', {}, [el('a', { href: (l.pagina === 'geral' ? 'index' : l.pagina) + '.html?editar=1', target: '_blank', rel: 'noopener', texto: pag })]),
         el('td', { texto: txt.length > 110 ? txt.slice(0, 110) + '…' : txt }),
         el('td', { classe: 'contador', texto: dataHora(l.atualizado_em) + (l.atualizado_por ? ' · ' + l.atualizado_por : '') }),
-        el('td', {}, [el('button', { type: 'button', classe: 'btn-det', texto: 'Voltar ao original', onclick: async function () {
-          if (!confirm('Desfazer esta alteração e voltar ao texto original do site?')) return;
+        el('td', {}, [el('button', { type: 'button', classe: 'btn-det', texto: (l.valor && l.valor.secao) ? 'Excluir seção' : 'Voltar ao original', onclick: async function () {
+          if (!confirm((l.valor && l.valor.secao) ? 'Excluir esta seção nova do site?' : 'Desfazer esta alteração e voltar ao original do site?')) return;
           try {
             await api('conteudo_site?chave=eq.' + encodeURIComponent(l.chave), { metodo: 'DELETE' });
             if (l.chave === 'diretoria') { lista = PADRAO.slice(); desenharDiretoria(); }

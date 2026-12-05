@@ -562,3 +562,7 @@ th{font-size:.9rem}
 .tabela-itens .preco-unit,.tabela-itens .preco-sub{font-weight:600;color:var(--azul-900)}
 .totais-pedido{text-align:right}
 .totais-pedido small{display:block;color:var(--texto-suave);font-size:.82rem}
+
+.totais-pedido .aviso-frete-fob{color:#c0392b;font-size:.88rem;margin-top:4px;max-width:520px;margin-left:auto}
+.msg-entrega{margin-top:12px;border-left:4px solid var(--azul-500);background:var(--azul-50)}
+.msg-entrega p{margin:0}

@@ -1,0 +1,199 @@
+// PRESERVE — Painel: pedidos de anilhas em cartões (itens, valores, frete, desconto, total e status)
+(function () {
+  var raiz = document.getElementById('aba-pedidos');
+  if (!raiz) return;
+  var PRECOS = JSON.parse(raiz.getAttribute('data-precos') || '[]');     // [{bitolas:[2,2.2...], mes:[12 valores]}]
+  var FRETE_FOB = Number(raiz.getAttribute('data-frete-fob') || '74.90');
+  var PIX = raiz.getAttribute('data-pix') || '';
+  var ETAPAS = ['novo', 'confirmado', 'aguardando pagamento', 'pago', 'enviado à FOB', 'recebido no clube', 'entregue'];
+  var ROT_ETAPA = { 'novo': 'Recebido', 'confirmado': 'Confirmado', 'aguardando pagamento': 'Aguard. pagamento', 'pago': 'Pago', 'enviado à FOB': 'Na FOB', 'recebido no clube': 'No clube', 'entregue': 'Entregue' };
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null) return;
+      if (k === 'texto') e.textContent = String(v);
+      else if (k === 'classe') e.className = v;
+      else if (k === 'valor') e.value = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    });
+    (filhos || []).forEach(function (f) { if (f != null) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function brl(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function num(s) { s = String(s == null ? '' : s).replace(/[^\d,.\-]/g, ''); if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s); return isNaN(n) ? null : Math.round(n * 100) / 100; }
+  function fmtNum(v) { return v == null || v === '' ? '' : Number(v).toFixed(2).replace('.', ','); }
+  function bitolaTxt(b) { return Number(b).toFixed(2).replace('.', ','); }
+  function mesIndice(p) { var d = new Date(p.criado_em || Date.now()); return isNaN(d) ? new Date().getMonth() : d.getMonth(); }
+  function precoTabela(item, p) {
+    if (item.tipo !== 'aluminio') return null;
+    var b = Number(item.bitola);
+    for (var i = 0; i < PRECOS.length; i++) if (PRECOS[i].bitolas.some(function (x) { return Math.abs(x - b) < 0.001; })) return PRECOS[i].mes[mesIndice(p)];
+    return null;
+  }
+  function unitario(item, p) { return item.valor_unitario != null ? Number(item.valor_unitario) : precoTabela(item, p); }
+
+  // ---------------------------------------------------------------- cartão do pedido
+  function cartao(p, ctx) {
+    var itens = p._itens || [];
+    var s = ctx.socio(p);
+    var cancelado = p.status === 'cancelado';
+    var card = el('article', { classe: 'ped-card' + (cancelado ? ' ped-cancelado' : ''), 'data-status': p.status });
+
+    // ---- cabeçalho
+    var socioChip;
+    if (s === undefined) socioChip = el('span', { classe: 'ped-chip cinza', title: 'Conecte a aba Sócios do Clube para conferir', texto: 'Sócio: conectar Clube' });
+    else if (s === null) socioChip = el('span', { classe: 'ped-chip vermelho', texto: '⚠ CPF não encontrado no Clube' });
+    else socioChip = el('span', { classe: 'ped-chip ' + (s.situacao === 'Ativo' ? 'verde' : 'amarelo'), texto: (s.nro_socio || 'Sócio') + ' · ' + (s.situacao || '') });
+    var dt = new Date(p.criado_em);
+    var quando = isNaN(dt) ? '' : dt.toLocaleDateString('pt-BR') + ' às ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    card.appendChild(el('header', { classe: 'ped-topo' }, [
+      el('div', { classe: 'ped-id' }, [
+        el('span', { classe: 'ped-protocolo', texto: p.protocolo }),
+        el('span', { classe: 'ped-quando', texto: quando + ' · anilhas ' + (p.ano || '') + ' · preço de ' + MESES[mesIndice(p)] })
+      ]),
+      el('div', { classe: 'ped-quem' }, [
+        el('strong', { classe: 'ped-nome', texto: p.nome }),
+        el('div', { classe: 'ped-chips' }, [
+          socioChip,
+          el('span', { classe: 'ped-chip mod-' + p.modalidade, texto: ctx.MOD[p.modalidade] || p.modalidade }),
+          el('span', { classe: 'ped-chip cinza', texto: (p.entrega === 'retirada' ? '🏠 ' : '📦 ') + (ctx.ENT[p.entrega] || p.entrega) })
+        ])
+      ]),
+      el('div', { classe: 'ped-status' }, [
+        el('label', { classe: 'ped-rot', texto: 'Situação do pedido' }),
+        ctx.selStatus(p.status, function (v) { return ctx.salvarPedido(p, { status: v }).then(function () { p.status = v; ctx.redesenhar(); setTimeout(function () { var novo = cartao(p, ctx); card.replaceWith(novo); }, 0); }); })
+      ])
+    ]));
+
+    // ---- linha do tempo
+    if (!cancelado) {
+      var atual = ETAPAS.indexOf(p.status);
+      card.appendChild(el('ol', { classe: 'ped-etapas' }, ETAPAS.map(function (e, i) {
+        return el('li', { classe: i < atual ? 'feita' : (i === atual ? 'atual' : '') }, [el('span', { classe: 'bola', texto: i < atual ? '✓' : String(i + 1) }), el('span', { classe: 'rot', texto: ROT_ETAPA[e] })]);
+      })));
+    } else card.appendChild(el('p', { classe: 'ped-cancel-aviso', texto: 'Pedido cancelado — não entra no total por bitola nem no frete do mês.' }));
+
+    // ---- itens
+    var corpoItens = el('tbody');
+    var entradas = [];
+    itens.forEach(function (it) {
+      var sug = precoTabela(it, p);
+      var inp = el('input', { classe: 'ped-unit', inputmode: 'decimal', valor: fmtNum(unitario(it, p)), placeholder: sug == null ? 'informar' : fmtNum(sug), 'aria-label': 'Valor unitário' });
+      var sub = el('td', { classe: 'num ped-sub' });
+      entradas.push({ it: it, inp: inp, sub: sub });
+      corpoItens.appendChild(el('tr', {}, [
+        el('td', {}, [el('strong', { texto: it.especie })]),
+        el('td', { texto: it.tipo === 'aco' ? 'Aço' : 'Alumínio' }),
+        el('td', { classe: 'num', texto: bitolaTxt(it.bitola) + ' mm' }),
+        el('td', { classe: 'num', texto: String(it.quantidade) }),
+        el('td', { classe: 'num' }, [el('span', { classe: 'ped-rs', texto: 'R$' }), inp, sug == null && it.valor_unitario == null ? el('small', { classe: 'ped-dica', texto: it.tipo === 'aco' ? 'aço: informar' : 'fora da tabela' }) : null]),
+        sub
+      ]));
+    });
+    var totalAnilhas = itens.reduce(function (a, it) { return a + it.quantidade; }, 0);
+
+    // ---- valores
+    var inDesc = el('input', { classe: 'ped-val', inputmode: 'decimal', valor: fmtNum(p.desconto), placeholder: '0,00' });
+    var inFrete = el('input', { classe: 'ped-val', inputmode: 'decimal', valor: fmtNum(p.frete), placeholder: '0,00' });
+    var vAnilhas = el('strong'), vTotal = el('strong', { classe: 'ped-total-v' }), aviso = el('small', { classe: 'ped-dica' });
+    function calcular() {
+      var soma = 0, faltando = 0;
+      entradas.forEach(function (e) {
+        var u = num(e.inp.value); if (u == null) u = num(e.inp.placeholder);
+        if (u == null) { faltando++; e.sub.textContent = '—'; return; }
+        var v = Math.round(u * e.it.quantidade * 100) / 100; soma += v; e.sub.textContent = brl(v);
+      });
+      var total = Math.max(0, soma - (num(inDesc.value) || 0) + (num(inFrete.value) || 0));
+      vAnilhas.textContent = brl(soma); vTotal.textContent = brl(total);
+      aviso.textContent = faltando ? '⚠ ' + faltando + ' item(ns) sem valor unitário' : '';
+      return { soma: Math.round(soma * 100) / 100, total: Math.round(total * 100) / 100, faltando: faltando };
+    }
+    [inDesc, inFrete].concat(entradas.map(function (e) { return e.inp; })).forEach(function (i) { i.addEventListener('input', function () { calcular(); btSalvar.disabled = false; btSalvar.textContent = 'Salvar valores'; }); });
+
+    var acoesDesc = [];
+    if (p.modalidade === 'bronze') acoesDesc.push(el('button', { type: 'button', classe: 'ped-mini', texto: 'Desconto Bronze', title: '10 anilhas grátis até 4,0 mm ou 5 grátis a partir de 4,2 mm (1º pedido)', onclick: function () {
+      var peq = entradas.filter(function (e) { return Number(e.it.bitola) <= 4.0; }), grd = entradas.filter(function (e) { return Number(e.it.bitola) >= 4.2; });
+      var alvo = peq.length ? { lista: peq, n: 10 } : { lista: grd, n: 5 };
+      if (!alvo.lista.length) return;
+      var e0 = alvo.lista.sort(function (a, b) { return (num(b.inp.value) || num(b.inp.placeholder) || 0) - (num(a.inp.value) || num(a.inp.placeholder) || 0); })[0];
+      var u = num(e0.inp.value) || num(e0.inp.placeholder) || 0;
+      inDesc.value = fmtNum(Math.min(alvo.n, e0.it.quantidade) * u); inDesc.dispatchEvent(new Event('input'));
+    } }));
+    var nMes = ctx.associadosNoMes(p);
+    var acoesFrete = [el('button', { type: 'button', classe: 'ped-mini', texto: 'Frete FOB do mês', title: 'R$ ' + fmtNum(FRETE_FOB) + ' dividido entre os ' + nMes + ' associado(s) com pedido neste mês', onclick: function () {
+      inFrete.value = fmtNum(Math.round(FRETE_FOB / Math.max(1, ctx.associadosNoMes(p)) * 100) / 100); inFrete.dispatchEvent(new Event('input'));
+    } })];
+
+    var btSalvar = el('button', { type: 'button', classe: 'btn btn-primario btn-pequeno', texto: 'Salvar valores', onclick: async function () {
+      var r = calcular();
+      btSalvar.disabled = true; btSalvar.textContent = 'Salvando…';
+      try {
+        for (var i = 0; i < entradas.length; i++) {
+          var e = entradas[i], u = num(e.inp.value);
+          if (u !== (e.it.valor_unitario == null ? null : Number(e.it.valor_unitario))) {
+            await ctx.api('pedidos_anilhas_itens?id=eq.' + encodeURIComponent(e.it.id), { metodo: 'PATCH', corpo: { valor_unitario: u }, prefer: 'return=minimal' });
+            e.it.valor_unitario = u;
+          }
+        }
+        var corpo = { desconto: num(inDesc.value), frete: num(inFrete.value), valor_total: r.faltando ? null : r.total };
+        await ctx.salvarPedido(p, corpo);
+        Object.assign(p, corpo);
+        btSalvar.textContent = '✓ Salvo';
+        ctx.aviso('Valores do pedido ' + p.protocolo + ' salvos.' + (r.faltando ? ' Falta o valor de algum item, por isso o total ainda não foi gravado.' : ''));
+      } catch (err) { btSalvar.disabled = false; btSalvar.textContent = 'Salvar valores'; ctx.aviso(err.message, 'vermelho'); }
+    } });
+    btSalvar.disabled = true; btSalvar.textContent = p.valor_total != null ? '✓ Salvo' : 'Salvar valores';
+    if (p.valor_total == null) btSalvar.disabled = false;
+
+    function mensagemZap() {
+      var r = calcular();
+      var linhas = itens.map(function (it, i) { var u = num(entradas[i].inp.value) || num(entradas[i].inp.placeholder); return '• ' + it.quantidade + '× ' + it.especie + ' – ' + bitolaTxt(it.bitola) + ' mm ' + (it.tipo === 'aco' ? 'aço' : 'alumínio') + (u ? ' (R$ ' + fmtNum(u) + ' cada)' : ''); });
+      var t = 'Olá, ' + String(p.nome).split(' ')[0] + '! Aqui é da PRESERVE.\n\nSeu pedido de anilhas *' + p.protocolo + '*:\n' + linhas.join('\n') +
+        '\n\nAnilhas: ' + brl(r.soma) + ((num(inDesc.value) || 0) ? '\nDesconto: -' + brl(num(inDesc.value)) : '') + ((num(inFrete.value) || 0) ? '\nFrete: ' + brl(num(inFrete.value)) : '') +
+        '\n*Total: ' + brl(r.total) + '*' + (PIX ? '\n\nPIX (CNPJ): ' + PIX + '\nDepois de pagar, envie o comprovante por aqui.' : '');
+      return t;
+    }
+
+    var tabela = el('div', { classe: 'ped-itens' }, [el('table', {}, [
+      el('thead', {}, [el('tr', {}, [el('th', { texto: 'Pássaro' }), el('th', { texto: 'Tipo' }), el('th', { classe: 'num', texto: 'Bitola' }), el('th', { classe: 'num', texto: 'Qtd.' }), el('th', { classe: 'num', texto: 'Unitário' }), el('th', { classe: 'num', texto: 'Subtotal' })])]),
+      corpoItens,
+      el('tfoot', {}, [el('tr', {}, [el('td', { colspan: '3', texto: itens.length + ' bitola(s)' }), el('td', { classe: 'num' }, [el('strong', { texto: String(totalAnilhas) })]), el('td'), el('td')])])
+    ])]);
+    var valores = el('aside', { classe: 'ped-valores' }, [
+      el('div', { classe: 'ped-linha' }, [el('span', { texto: 'Valor das anilhas' }), vAnilhas]),
+      el('div', { classe: 'ped-linha' }, [el('span', {}, ['Desconto'].concat(acoesDesc)), el('span', { classe: 'ped-campo' }, ['− R$', inDesc])]),
+      el('div', { classe: 'ped-linha' }, [el('span', {}, ['Frete'].concat(acoesFrete)), el('span', { classe: 'ped-campo' }, ['+ R$', inFrete])]),
+      el('div', { classe: 'ped-linha ped-total' }, [el('span', { texto: 'Total' }), vTotal]),
+      aviso,
+      el('div', { classe: 'ped-acoes-val' }, [btSalvar,
+        el('a', { classe: 'btn btn-verde btn-pequeno', target: '_blank', rel: 'noopener', href: '#', texto: '📲 Enviar total', onclick: function (ev) { ev.currentTarget.href = ctx.telZap(p.telefone) + '?text=' + encodeURIComponent(mensagemZap()); } }),
+        el('button', { type: 'button', classe: 'ped-mini', texto: 'Copiar resumo', onclick: function (ev) { var b = ev.currentTarget; navigator.clipboard.writeText(mensagemZap()).then(function () { b.textContent = '✓ Copiado'; setTimeout(function () { b.textContent = 'Copiar resumo'; }, 1500); }); } })
+      ])
+    ]);
+    card.appendChild(el('div', { classe: 'ped-corpo' }, [tabela, valores]));
+    calcular();
+
+    // ---- rodapé: contato, observações
+    card.appendChild(el('footer', { classe: 'ped-rodape' }, [
+      el('div', { classe: 'ped-contato' }, [
+        el('span', {}, ['WhatsApp: ', el('a', { href: ctx.telZap(p.telefone), target: '_blank', rel: 'noopener', texto: p.telefone })]),
+        el('span', { texto: 'CPF: ' + ctx.cpfFmt(p.cpf) }),
+        s ? el('span', { texto: 'Cadastro no Clube: ' + (s.nome_civil || '') }) : null
+      ]),
+      p.observacoes ? el('blockquote', { classe: 'ped-obs' }, [el('small', { texto: 'Observação do associado' }), el('span', { texto: p.observacoes })]) : null,
+      ctx.obsEditor(p.observacoes_clube, function (v) { return ctx.salvarPedido(p, { observacoes_clube: v }).then(function () { p.observacoes_clube = v; }); })
+    ]));
+    return card;
+  }
+
+  window.PainelPedidos = {
+    desenhar: function (lista, ctx) {
+      var wrap = document.getElementById('lista-ped'); wrap.innerHTML = '';
+      lista.forEach(function (p) { wrap.appendChild(cartao(p, ctx)); });
+    }
+  };
+})();

@@ -52,6 +52,7 @@
     <button type="button" role="tab" data-aba="cadastros" aria-selected="true">Cadastros de associados</button>
     <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
     <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
+    <button type="button" role="tab" data-aba="criatorios" aria-selected="false">Criatórios <span class="cri-n chip st-novo" hidden></span></button>
     <button type="button" role="tab" data-aba="socios" aria-selected="false">Sócios do Clube</button>
     <button type="button" role="tab" data-aba="editar" aria-selected="false" hidden>✏️ Editar site</button>
   </div>
@@ -64,12 +65,12 @@
     <p id="vazio-cad" class="contador" hidden>Nenhum cadastro encontrado.</p>
   </div>
 
-  <div id="aba-pedidos" class="aba-painel cartao" hidden>
+  <div id="aba-pedidos" class="aba-painel cartao" hidden data-precos='[{&quot;bitolas&quot;: [2.0, 2.2, 2.5, 2.7, 3.0, 3.2, 3.4, 3.5], &quot;mes&quot;: [1.74, 1.8, 1.87, 1.94, 2.3, 2.67, 2.67, 2.67, 2.3, 1.87, 1.74, 1.74]}, {&quot;bitolas&quot;: [3.7, 3.8, 4.0, 4.2, 4.3, 4.5], &quot;mes&quot;: [1.99, 2.04, 2.13, 2.21, 2.61, 3.04, 3.04, 3.04, 2.61, 2.13, 1.99, 1.99]}, {&quot;bitolas&quot;: [4.8, 5.0, 5.5], &quot;mes&quot;: [2.17, 2.25, 2.33, 2.43, 2.86, 3.33, 3.33, 3.33, 2.86, 2.33, 2.17, 2.17]}, {&quot;bitolas&quot;: [6.0], &quot;mes&quot;: [2.4, 2.49, 2.59, 3.19, 3.35, 3.7, 3.7, 3.7, 3.35, 2.59, 2.4, 2.4]}, {&quot;bitolas&quot;: [6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0], &quot;mes&quot;: [3.62, 3.75, 3.89, 4.05, 4.23, 5.62, 5.62, 5.62, 4.23, 3.89, 3.62, 3.62]}, {&quot;bitolas&quot;: [11.0, 12.0, 13.0], &quot;mes&quot;: [3.81, 4.0, 4.16, 4.31, 5.15, 5.98, 5.98, 5.98, 5.15, 4.16, 3.81, 3.81]}, {&quot;bitolas&quot;: [15.0], &quot;mes&quot;: [5.98, 6.2, 6.38, 6.68, 6.96, 7.82, 7.82, 7.82, 6.96, 6.38, 5.98, 5.98]}]' data-frete-fob="74.90" data-pix="49.978.106/0001-53">
     <div class="resumo" id="resumo-ped"></div>
     <div class="filtro"><input id="f-ped-busca" type="search" placeholder="Buscar nome, CPF, protocolo, espécie…"><select id="f-ped-status"><option value="">Todos os status</option><option value="novo">novo</option><option value="confirmado">confirmado</option><option value="aguardando pagamento">aguardando pagamento</option><option value="pago">pago</option><option value="enviado à FOB">enviado à FOB</option><option value="recebido no clube">recebido no clube</option><option value="entregue">entregue</option><option value="cancelado">cancelado</option></select><select id="f-ped-mes"><option value="">Todos os meses</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-ped">⬇ Exportar Excel (CSV)</button></div>
     <p class="carregando" hidden>Carregando…</p>
     <p class="aviso" id="aviso-socio-ped" hidden>Para ver o <strong>nº do sócio</strong> de cada pedido, conecte-se ao sistema do Clube na aba <strong>Sócios do Clube</strong> e depois clique em ↻ Atualizar.</p>
-    <div class="tabela-wrap"><table id="tab-ped" class="tabela-painel"><thead><tr><th>Protocolo</th><th>Recebido em</th><th>Nome</th><th>Sócio</th><th>WhatsApp</th><th>Anilhas</th><th>Qtd.</th><th>Entrega</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <div id="lista-ped" class="lista-pedidos"></div>
     <p class="contador" id="total-ped"></p>
     <p id="vazio-ped" class="contador" hidden>Nenhum pedido encontrado.</p>
   </div>
@@ -91,9 +92,16 @@
       <div class="acoes" style="margin-top:14px"><button type="button" class="btn btn-contorno btn-pequeno" id="dir-incluir">+ Incluir cargo</button><button type="button" class="btn btn-primario btn-pequeno" id="dir-salvar">Salvar corpo diretor</button><a class="btn-det" href="diretoria.html" target="_blank" rel="noopener" style="align-self:center">Ver página ↗</a></div>
     </div>
     <div class="cartao" style="margin-top:20px">
-      <h2 style="margin-top:0">Textos das páginas</h2>
-      <p class="ajuda">Abra a página, clique no texto contornado, altere e clique em <strong>Salvar alterações</strong> na barra de baixo. Para desfazer, use <strong>↺ Texto original</strong>. Valores, PIX, cronograma e tabelas de bitolas/cores não são editados por aqui, porque estão ligados ao pagamento e ao formulário de pedido.</p>
-      <div class="acoes" style="flex-wrap:wrap;gap:8px"><a class="btn btn-contorno btn-pequeno" href="index.html?editar=1" target="_blank" rel="noopener">Início</a><a class="btn btn-contorno btn-pequeno" href="seja-socio.html?editar=1" target="_blank" rel="noopener">Seja sócio</a><a class="btn btn-contorno btn-pequeno" href="anilhas.html?editar=1" target="_blank" rel="noopener">Anilhas</a><a class="btn btn-contorno btn-pequeno" href="pedido-anilhas.html?editar=1" target="_blank" rel="noopener">Pedido de anilhas</a><a class="btn btn-contorno btn-pequeno" href="revista.html?editar=1" target="_blank" rel="noopener">Revista</a><a class="btn btn-contorno btn-pequeno" href="institucional.html?editar=1" target="_blank" rel="noopener">Quem somos</a><a class="btn btn-contorno btn-pequeno" href="diretoria.html?editar=1" target="_blank" rel="noopener">Corpo diretor (títulos)</a><a class="btn btn-contorno btn-pequeno" href="associados.html?editar=1" target="_blank" rel="noopener">Associados (textos)</a><a class="btn btn-contorno btn-pequeno" href="criatorios.html?editar=1" target="_blank" rel="noopener">Criatórios</a><a class="btn btn-contorno btn-pequeno" href="documentos.html?editar=1" target="_blank" rel="noopener">Documentos</a><a class="btn btn-contorno btn-pequeno" href="regulamentacao.html?editar=1" target="_blank" rel="noopener">Regulamentação</a><a class="btn btn-contorno btn-pequeno" href="links.html?editar=1" target="_blank" rel="noopener">Links</a><a class="btn btn-contorno btn-pequeno" href="contato.html?editar=1" target="_blank" rel="noopener">Contato</a><a class="btn btn-contorno btn-pequeno" href="privacidade.html?editar=1" target="_blank" rel="noopener">Política de Privacidade</a></div>
+      <h2 style="margin-top:0">Editar páginas</h2>
+      <p class="ajuda">Escolha a página. Ela abre em <strong>modo edição</strong>, onde você pode:</p>
+      <ul class="lista-check ajuda">
+        <li><strong>Textos:</strong> clique no texto contornado e altere. Aparece uma barra com <strong>negrito, itálico, sublinhado, tamanho da letra, cores e link</strong> (pinte o trecho antes).</li>
+        <li><strong>Ocultar partes:</strong> passe o mouse sobre um bloco ou cartão e clique em <strong>🗑 Ocultar este bloco</strong>. Ele fica marcado “OCULTO NO SITE” só para você e some para os visitantes. Dá para mostrar de novo.</li>
+        <li><strong>Adicionar:</strong> passe o mouse num bloco e clique em <strong>+ Seção abaixo</strong>. A seção nova aceita título, texto, <strong>imagem</strong>, <strong>botão</strong> e estilo (normal, fundo claro, destaque azul ou aviso).</li>
+        <li><strong>Imagens:</strong> clique numa imagem do site para trocar por outra do seu computador ou celular.</li>
+      </ul>
+      <p class="ajuda">Textos são gravados ao clicar em <strong>Salvar alterações</strong>; ocultar, imagens e seções novas são gravados na hora. Tudo pode ser desfeito em “Últimas alterações”, aqui embaixo. Valores, PIX, cronograma e tabelas de bitolas/cores não mudam por aqui, porque estão ligados ao pagamento e ao pedido.</p>
+      <div class="acoes" style="flex-wrap:wrap;gap:8px"><a class="btn btn-contorno btn-pequeno" href="index.html?editar=1" target="_blank" rel="noopener">Início</a><a class="btn btn-contorno btn-pequeno" href="seja-socio.html?editar=1" target="_blank" rel="noopener">Seja sócio</a><a class="btn btn-contorno btn-pequeno" href="cadastro-socio.html?editar=1" target="_blank" rel="noopener">Cadastro de sócio</a><a class="btn btn-contorno btn-pequeno" href="anilhas.html?editar=1" target="_blank" rel="noopener">Anilhas</a><a class="btn btn-contorno btn-pequeno" href="pedido-anilhas.html?editar=1" target="_blank" rel="noopener">Pedido de anilhas</a><a class="btn btn-contorno btn-pequeno" href="revista.html?editar=1" target="_blank" rel="noopener">Revista</a><a class="btn btn-contorno btn-pequeno" href="institucional.html?editar=1" target="_blank" rel="noopener">Quem somos</a><a class="btn btn-contorno btn-pequeno" href="diretoria.html?editar=1" target="_blank" rel="noopener">Corpo diretor (títulos)</a><a class="btn btn-contorno btn-pequeno" href="associados.html?editar=1" target="_blank" rel="noopener">Associados (textos)</a><a class="btn btn-contorno btn-pequeno" href="criatorios.html?editar=1" target="_blank" rel="noopener">Criatórios</a><a class="btn btn-contorno btn-pequeno" href="anunciar-criatorio.html?editar=1" target="_blank" rel="noopener">Anuncie seu criatório</a><a class="btn btn-contorno btn-pequeno" href="documentos.html?editar=1" target="_blank" rel="noopener">Documentos</a><a class="btn btn-contorno btn-pequeno" href="regulamentacao.html?editar=1" target="_blank" rel="noopener">Regulamentação</a><a class="btn btn-contorno btn-pequeno" href="links.html?editar=1" target="_blank" rel="noopener">Links</a><a class="btn btn-contorno btn-pequeno" href="contato.html?editar=1" target="_blank" rel="noopener">Contato</a><a class="btn btn-contorno btn-pequeno" href="privacidade.html?editar=1" target="_blank" rel="noopener">Política de Privacidade</a></div>
     </div>
     <div class="cartao" style="margin-top:20px">
       <h2 style="margin-top:0">Últimas alterações</h2>
@@ -101,6 +109,15 @@
       <p id="hist-vazio" class="contador" hidden>Nenhuma alteração ainda — o site está com os textos originais.</p>
       <p class="carregando" hidden>Carregando…</p>
     </div>
+  </div>
+  <div id="aba-criatorios" class="aba-painel cartao" hidden>
+    <p class="ajuda">Anúncios enviados pelos associados na página <a href="anunciar-criatorio.html" target="_blank" rel="noopener">Anuncie seu criatório</a>. Confira se é sócio (pelo CPF) e clique em <strong>Publicar no site</strong>. Só os publicados aparecem na página <a href="criatorios.html" target="_blank" rel="noopener">Criatórios</a>.</p>
+    <div class="resumo" id="resumo-cri"></div>
+    <div class="filtro"><select id="f-cri-status"><option value="aguardando">Aguardando aprovação</option><option value="publicado">Publicados</option><option value="recusado">Recusados</option><option value="retirado">Retirados do site</option><option value="">Todos</option></select></div>
+    <p class="aviso" id="cri-aviso-socio" hidden>Para conferir automaticamente se o anunciante é sócio, conecte-se na aba <strong>Sócios do Clube</strong> e depois clique em ↻ Atualizar.</p>
+    <p class="carregando" hidden>Carregando…</p>
+    <div id="cri-lista"></div>
+    <p id="cri-vazio" class="contador" hidden>Nenhum anúncio nesta situação.</p>
   </div>
   <div id="aba-socios" class="aba-painel cartao" hidden>
     <div id="clube-login" hidden>
@@ -127,6 +144,8 @@
 <script src="assets/config.js"></script>
 <script src="assets/socios-clube.js" defer></script>
 <script src="assets/editar-site.js" defer></script>
+<script src="assets/painel-criatorios.js" defer></script>
+<script src="assets/painel-pedidos.js" defer></script>
 <script src="assets/painel.js" defer></script>
 </body>
 </html>

@@ -240,6 +240,10 @@
     }
     modelo();
     $('#adicionar-item', fp).addEventListener('click', modelo);
+    // mensagem conforme a forma de entrega
+    $$('[name=entrega]', fp).forEach(function (r) {
+      r.addEventListener('change', function () { $$('.msg-entrega', fp).forEach(function (m) { m.hidden = m.getAttribute('data-entrega') !== r.value; }); });
+    });
     var selAno = $('[name=ano]', fp), corAno = $('.cor-ano', fp);
     var mostrarCor = function () {
       var o = selAno.options[selAno.selectedIndex];

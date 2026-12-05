@@ -145,9 +145,10 @@
   // ------------------------------------------------------------ abas
   var DADOS = { cadastros: [], pedidos: [], bitolas: [] };
   if (window.EditarSite) window.EditarSite.iniciar(api, aviso);
+  if (window.PainelCriatorios) window.PainelCriatorios.iniciar(api, aviso);
   document.querySelectorAll('[data-aba]').forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); }); });
   function abrirAba(nome) {
-    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
+    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar', 'criatorios'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
     document.querySelectorAll('[data-aba]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false'); });
     document.querySelectorAll('.aba-painel').forEach(function (p) { p.hidden = p.id !== 'aba-' + nome; });
     history.replaceState(null, '', '#' + nome);
@@ -160,12 +161,23 @@
     try {
       if (nome === 'cadastros') { DADOS.cadastros = await api('cadastros?select=*&order=criado_em.desc'); desenharCadastros(); }
       if (nome === 'pedidos') {
-        DADOS.pedidos = await api('painel_pedidos?select=*&order=criado_em.desc');
+        var peds = await api('pedidos_anilhas?select=*&order=criado_em.desc');
+        var its = await api('pedidos_anilhas_itens?select=*');
+        var porPed = {};
+        (its || []).forEach(function (i) { (porPed[i.pedido_id] = porPed[i.pedido_id] || []).push(i); });
+        peds.forEach(function (p) {
+          p._itens = (porPed[p.id] || []).sort(function (a, b) { return a.bitola - b.bitola; });
+          p.recebido_em = p.criado_em;
+          p.total_anilhas = p._itens.reduce(function (a, i) { return a + i.quantidade; }, 0);
+          p.itens = p._itens.map(function (i) { return i.quantidade + '× ' + Number(i.bitola).toFixed(2).replace('.', ',') + ' mm ' + (i.tipo === 'aco' ? 'aço' : 'alumínio') + ' (' + i.especie + ')'; }).join('; ');
+        });
+        DADOS.pedidos = peds;
         DADOS.socios = window.SociosClube ? await window.SociosClube.obterSocios(true) : null;
         desenharPedidos();
       }
       if (nome === 'socios' && window.SociosClube) { await window.SociosClube.carregar(); }
       if (nome === 'editar' && window.EditarSite) { await window.EditarSite.carregar(); }
+      if (nome === 'criatorios' && window.PainelCriatorios) { await window.PainelCriatorios.carregar(); }
       if (nome === 'bitolas') { DADOS.bitolas = await api('painel_anilhas_por_bitola?select=*'); desenharBitolas(); }
     } catch (e) { aviso(e.message, 'vermelho'); }
     if (alvo) alvo.hidden = true;
@@ -264,8 +276,22 @@
     DADOS.pedidos.forEach(function (p) { meses[mesDe(p)] = 1; });
     selMes.innerHTML = '<option value="">Todos os meses</option>';
     Object.keys(meses).sort().reverse().forEach(function (m) { var o = el('option', { value: m, texto: m.split('-').reverse().join('/') }); if (m === atual) o.selected = true; selMes.appendChild(o); });
-    var lista = filtrarPed(), corpo = $('#tab-ped tbody'); corpo.innerHTML = '';
+    var lista = filtrarPed();
     $('#vazio-ped').hidden = lista.length > 0;
+    if (window.PainelPedidos) {
+      var tot0 = lista.reduce(function (a, p) { return a + (p.total_anilhas || 0); }, 0);
+      $('#aviso-socio-ped').hidden = DADOS.socios != null;
+      window.PainelPedidos.desenhar(lista, {
+        api: api, aviso: aviso, MOD: MOD, ENT: ENT, telZap: telZap, cpfFmt: cpfFmt, socio: socioDoPedido, obsEditor: obsEditor,
+        selStatus: function (atual, fn) { return selStatus(ST_PED, atual, fn); },
+        salvarPedido: function (p, corpo) { return api('pedidos_anilhas?protocolo=eq.' + encodeURIComponent(p.protocolo), { metodo: 'PATCH', corpo: corpo, prefer: 'return=minimal' }); },
+        redesenhar: function () { resumo($('#resumo-ped'), DADOS.pedidos, ST_PED); },
+        associadosNoMes: function (p) { var m = mesDe(p), c = {}; DADOS.pedidos.forEach(function (x) { if (mesDe(x) === m && x.status !== 'cancelado') c[x.cpf] = 1; }); return Object.keys(c).length || 1; }
+      });
+      $('#total-ped').textContent = lista.length + ' pedido(s) · ' + tot0 + ' anilhas';
+      return;
+    }
+    var corpo = $('#tab-ped tbody'); corpo.innerHTML = '';
     $('#aviso-socio-ped').hidden = DADOS.socios != null;
     var tot = 0;
     lista.forEach(function (p) {
@@ -329,8 +355,8 @@
       filtrarCad().map(function (c) { return [c.protocolo, dataBR(c.criado_em), c.status, MOD[c.modalidade], c.ano, c.nome, c.email, c.telefone, cpfFmt(c.cpf), c.rg, c.data_nascimento, c.cep, c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.uf, c.criatorio, c.aves_que_cria, c.primeira_filiacao ? 'Sim' : 'Não', c.observacoes_clube]; }));
   });
   $('#exp-ped').addEventListener('click', function () {
-    baixarCSV('pedidos-anilhas-' + hoje() + '.csv', ['Protocolo', 'Recebido em', 'Status', 'Nome', 'Nº sócio', 'Situação do sócio', 'CPF', 'Telefone', 'Modalidade', 'Ano', 'Entrega', 'Itens', 'Total de anilhas', 'Observações', 'Anotação do clube'],
-      filtrarPed().map(function (p) { var s = socioDoPedido(p); return [p.protocolo, dataBR(p.recebido_em), p.status, p.nome, s ? s.nro_socio : (s === null ? 'CPF não encontrado' : ''), s ? s.situacao : '', cpfFmt(p.cpf), p.telefone, MOD[p.modalidade], p.ano, ENT[p.entrega], p.itens, p.total_anilhas, p.observacoes, p.observacoes_clube]; }));
+    baixarCSV('pedidos-anilhas-' + hoje() + '.csv', ['Protocolo', 'Recebido em', 'Status', 'Nome', 'Nº sócio', 'Situação do sócio', 'CPF', 'Telefone', 'Modalidade', 'Ano', 'Entrega', 'Itens', 'Total de anilhas', 'Observações', 'Anotação do clube', 'Desconto (R$)', 'Frete (R$)', 'Total (R$)'],
+      filtrarPed().map(function (p) { var s = socioDoPedido(p); return [p.protocolo, dataBR(p.recebido_em), p.status, p.nome, s ? s.nro_socio : (s === null ? 'CPF não encontrado' : ''), s ? s.situacao : '', cpfFmt(p.cpf), p.telefone, MOD[p.modalidade], p.ano, ENT[p.entrega], p.itens, p.total_anilhas, p.observacoes, p.observacoes_clube, p.desconto == null ? '' : String(p.desconto).replace('.', ','), p.frete == null ? '' : String(p.frete).replace('.', ','), p.valor_total == null ? '' : String(p.valor_total).replace('.', ',')]; }));
   });
   $('#exp-bit').addEventListener('click', function () {
     var ms = $('#f-bit-mes').value;

@@ -94,19 +94,6 @@
     });
   }
 
-  // Filtro de criatórios por espécie
-  var sel = document.getElementById('filtro-especie');
-  if (sel) {
-    var cards = document.querySelectorAll('.criatorio');
-    var c2 = document.getElementById('contador-criatorios');
-    var f = function () {
-      var v = sel.value; var n = 0;
-      cards.forEach(function (c) { var ok = !v || (c.getAttribute('data-especies') || '').split('|').indexOf(v) > -1; c.hidden = !ok; if (ok) n++; });
-      if (c2) c2.textContent = n + ' criatório' + (n === 1 ? '' : 's');
-    };
-    sel.addEventListener('change', f); f();
-  }
-
   // Imagens opcionais: esconde a figura se o arquivo ainda não foi colocado
   document.querySelectorAll('img[data-opcional]').forEach(function (img) {
     var esconder = function () {
