@@ -566,3 +566,22 @@ th{font-size:.9rem}
 .totais-pedido .aviso-frete-fob{color:#c0392b;font-size:.88rem;margin-top:4px;max-width:520px;margin-left:auto}
 .msg-entrega{margin-top:12px;border-left:4px solid var(--azul-500);background:var(--azul-50)}
 .msg-entrega p{margin:0}
+
+/* Pedidos: lista compacta com bandeira */
+.lista-pedidos{gap:10px}
+.ped-item{border:1px solid var(--borda);border-radius:14px;background:#fff;overflow:hidden}
+.ped-linha-topo{display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
+.ped-linha-topo:hover{background:#f6f9ff}
+.ped-flag{font:700 .85rem ui-monospace,Consolas,monospace;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;color:#fff;background:var(--azul-500)}
+.ped-flag.roxo{background:#6c5ce7}.ped-flag.amarelo{background:#e0a106;color:#00163d}.ped-flag.verde{background:#2e9e5b}
+.ped-flag.ciano{background:#0b8fb3}.ped-flag.verde-escuro{background:#1d6b3f}.ped-flag.vermelho{background:#c0392b}
+.ped-linha-res{flex:1;min-width:0;display:flex;flex-direction:column}
+.ped-linha-nome{color:var(--azul-900);text-transform:uppercase;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ped-linha-info{font-size:.85rem;color:var(--texto-suave)}
+.ped-seta{color:var(--texto-suave);transition:transform .2s}
+.ped-item.aberto .ped-seta{transform:rotate(180deg)}
+.ped-detalhe{display:none;padding:0 12px 12px}
+.ped-item.aberto .ped-detalhe{display:block}
+.ped-item.aberto .ped-linha-topo{background:#f6f9ff;border-bottom:1px solid var(--borda)}
+.ped-detalhe .ped-card{margin-top:12px;box-shadow:none}
+@media (max-width:600px){.ped-linha-topo{flex-wrap:wrap}.ped-linha-res{flex-basis:100%;order:3}}

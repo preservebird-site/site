@@ -190,10 +190,34 @@
     return card;
   }
 
+  // ---------------------------------------------------------------- lista compacta: nome + bandeira
+  var ABERTOS = {};   // protocolos abertos (continuam abertos ao atualizar a lista)
+  var COR_ST = { 'novo': 'azul', 'confirmado': 'roxo', 'aguardando pagamento': 'amarelo', 'pago': 'verde', 'enviado à FOB': 'ciano', 'recebido no clube': 'ciano', 'entregue': 'verde-escuro', 'cancelado': 'vermelho' };
+  function linha(p, ctx) {
+    var box = el('div', { classe: 'ped-item' + (ABERTOS[p.protocolo] ? ' aberto' : ''), 'data-status': p.status });
+    var dt = new Date(p.criado_em);
+    var detalhe = el('div', { classe: 'ped-detalhe' });
+    var flag = el('button', { type: 'button', classe: 'ped-flag ' + (COR_ST[p.status] || 'azul'), 'aria-expanded': ABERTOS[p.protocolo] ? 'true' : 'false',
+      title: 'Ver o pedido de anilhas', texto: '🚩 ' + p.protocolo });
+    var resumo = el('div', { classe: 'ped-linha-res' }, [
+      el('strong', { classe: 'ped-linha-nome', texto: p.nome }),
+      el('span', { classe: 'ped-linha-info', texto: (isNaN(dt) ? '' : dt.toLocaleDateString('pt-BR') + ' · ') + (p.total_anilhas || 0) + ' anilhas · ' + (p.status || '') + (p.valor_total != null ? ' · ' + brl(p.valor_total) : '') })
+    ]);
+    var topo = el('div', { classe: 'ped-linha-topo' }, [flag, resumo, el('span', { classe: 'ped-seta', texto: '▾' })]);
+    function abrir(sim) {
+      ABERTOS[p.protocolo] = sim; box.classList.toggle('aberto', sim); flag.setAttribute('aria-expanded', sim ? 'true' : 'false');
+      if (sim && !detalhe.firstChild) detalhe.appendChild(cartao(p, ctx));
+    }
+    topo.addEventListener('click', function () { abrir(!box.classList.contains('aberto')); });
+    box.appendChild(topo); box.appendChild(detalhe);
+    if (ABERTOS[p.protocolo]) abrir(true);
+    return box;
+  }
+
   window.PainelPedidos = {
     desenhar: function (lista, ctx) {
       var wrap = document.getElementById('lista-ped'); wrap.innerHTML = '';
-      lista.forEach(function (p) { wrap.appendChild(cartao(p, ctx)); });
+      lista.forEach(function (p) { wrap.appendChild(linha(p, ctx)); });
     }
   };
 })();
