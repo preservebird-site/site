@@ -146,9 +146,10 @@
   var DADOS = { cadastros: [], pedidos: [], bitolas: [] };
   if (window.EditarSite) window.EditarSite.iniciar(api, aviso);
   if (window.PainelCriatorios) window.PainelCriatorios.iniciar(api, aviso);
+  if (window.PainelParcerias) window.PainelParcerias.iniciar(api, aviso);
   document.querySelectorAll('[data-aba]').forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); }); });
   function abrirAba(nome) {
-    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar', 'criatorios'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
+    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar', 'criatorios', 'parcerias'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
     document.querySelectorAll('[data-aba]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false'); });
     document.querySelectorAll('.aba-painel').forEach(function (p) { p.hidden = p.id !== 'aba-' + nome; });
     history.replaceState(null, '', '#' + nome);
@@ -178,6 +179,7 @@
       if (nome === 'socios' && window.SociosClube) { await window.SociosClube.carregar(); }
       if (nome === 'editar' && window.EditarSite) { await window.EditarSite.carregar(); }
       if (nome === 'criatorios' && window.PainelCriatorios) { await window.PainelCriatorios.carregar(); }
+      if (nome === 'parcerias' && window.PainelParcerias) { await window.PainelParcerias.carregar(); }
       if (nome === 'bitolas') { DADOS.bitolas = await api('painel_anilhas_por_bitola?select=*'); desenharBitolas(); }
     } catch (e) { aviso(e.message, 'vermelho'); }
     if (alvo) alvo.hidden = true;

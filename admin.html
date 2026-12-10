@@ -53,6 +53,7 @@
     <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
     <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
     <button type="button" role="tab" data-aba="criatorios" aria-selected="false">Criatórios <span class="cri-n chip st-novo" hidden></span></button>
+    <button type="button" role="tab" data-aba="parcerias" aria-selected="false">Parcerias <span class="cri-n chip st-novo" hidden></span></button>
     <button type="button" role="tab" data-aba="socios" aria-selected="false">Sócios do Clube</button>
     <button type="button" role="tab" data-aba="editar" aria-selected="false" hidden>✏️ Editar site</button>
   </div>
@@ -101,7 +102,7 @@
         <li><strong>Imagens:</strong> clique numa imagem do site para trocar por outra do seu computador ou celular.</li>
       </ul>
       <p class="ajuda">Textos são gravados ao clicar em <strong>Salvar alterações</strong>; ocultar, imagens e seções novas são gravados na hora. Tudo pode ser desfeito em “Últimas alterações”, aqui embaixo. Valores, PIX, cronograma e tabelas de bitolas/cores não mudam por aqui, porque estão ligados ao pagamento e ao pedido.</p>
-      <div class="acoes" style="flex-wrap:wrap;gap:8px"><a class="btn btn-contorno btn-pequeno" href="index.html?editar=1" target="_blank" rel="noopener">Início</a><a class="btn btn-contorno btn-pequeno" href="seja-socio.html?editar=1" target="_blank" rel="noopener">Seja sócio</a><a class="btn btn-contorno btn-pequeno" href="cadastro-socio.html?editar=1" target="_blank" rel="noopener">Cadastro de sócio</a><a class="btn btn-contorno btn-pequeno" href="anilhas.html?editar=1" target="_blank" rel="noopener">Anilhas</a><a class="btn btn-contorno btn-pequeno" href="pedido-anilhas.html?editar=1" target="_blank" rel="noopener">Pedido de anilhas</a><a class="btn btn-contorno btn-pequeno" href="revista.html?editar=1" target="_blank" rel="noopener">Revista</a><a class="btn btn-contorno btn-pequeno" href="institucional.html?editar=1" target="_blank" rel="noopener">Quem somos</a><a class="btn btn-contorno btn-pequeno" href="diretoria.html?editar=1" target="_blank" rel="noopener">Corpo diretor (títulos)</a><a class="btn btn-contorno btn-pequeno" href="associados.html?editar=1" target="_blank" rel="noopener">Associados (textos)</a><a class="btn btn-contorno btn-pequeno" href="criatorios.html?editar=1" target="_blank" rel="noopener">Criatórios</a><a class="btn btn-contorno btn-pequeno" href="anunciar-criatorio.html?editar=1" target="_blank" rel="noopener">Anuncie seu criatório</a><a class="btn btn-contorno btn-pequeno" href="documentos.html?editar=1" target="_blank" rel="noopener">Documentos</a><a class="btn btn-contorno btn-pequeno" href="regulamentacao.html?editar=1" target="_blank" rel="noopener">Regulamentação</a><a class="btn btn-contorno btn-pequeno" href="links.html?editar=1" target="_blank" rel="noopener">Links</a><a class="btn btn-contorno btn-pequeno" href="contato.html?editar=1" target="_blank" rel="noopener">Contato</a><a class="btn btn-contorno btn-pequeno" href="privacidade.html?editar=1" target="_blank" rel="noopener">Política de Privacidade</a></div>
+      <div class="acoes" style="flex-wrap:wrap;gap:8px"><a class="btn btn-contorno btn-pequeno" href="index.html?editar=1" target="_blank" rel="noopener">Início</a><a class="btn btn-contorno btn-pequeno" href="seja-socio.html?editar=1" target="_blank" rel="noopener">Seja sócio</a><a class="btn btn-contorno btn-pequeno" href="cadastro-socio.html?editar=1" target="_blank" rel="noopener">Cadastro de sócio</a><a class="btn btn-contorno btn-pequeno" href="anilhas.html?editar=1" target="_blank" rel="noopener">Anilhas</a><a class="btn btn-contorno btn-pequeno" href="pedido-anilhas.html?editar=1" target="_blank" rel="noopener">Pedido de anilhas</a><a class="btn btn-contorno btn-pequeno" href="revista.html?editar=1" target="_blank" rel="noopener">Revista</a><a class="btn btn-contorno btn-pequeno" href="institucional.html?editar=1" target="_blank" rel="noopener">Quem somos</a><a class="btn btn-contorno btn-pequeno" href="diretoria.html?editar=1" target="_blank" rel="noopener">Corpo diretor (títulos)</a><a class="btn btn-contorno btn-pequeno" href="associados.html?editar=1" target="_blank" rel="noopener">Associados (textos)</a><a class="btn btn-contorno btn-pequeno" href="criatorios.html?editar=1" target="_blank" rel="noopener">Criatórios</a><a class="btn btn-contorno btn-pequeno" href="anunciar-criatorio.html?editar=1" target="_blank" rel="noopener">Anuncie seu criatório</a><a class="btn btn-contorno btn-pequeno" href="documentos.html?editar=1" target="_blank" rel="noopener">Documentos</a><a class="btn btn-contorno btn-pequeno" href="regulamentacao.html?editar=1" target="_blank" rel="noopener">Regulamentação</a><a class="btn btn-contorno btn-pequeno" href="links.html?editar=1" target="_blank" rel="noopener">Links</a><a class="btn btn-contorno btn-pequeno" href="contato.html?editar=1" target="_blank" rel="noopener">Contato</a><a class="btn btn-contorno btn-pequeno" href="seja-parceiro.html?editar=1" target="_blank" rel="noopener">Seja parceiro</a><a class="btn btn-contorno btn-pequeno" href="privacidade.html?editar=1" target="_blank" rel="noopener">Política de Privacidade</a></div>
     </div>
     <div class="cartao" style="margin-top:20px">
       <h2 style="margin-top:0">Últimas alterações</h2>
@@ -109,6 +110,14 @@
       <p id="hist-vazio" class="contador" hidden>Nenhuma alteração ainda — o site está com os textos originais.</p>
       <p class="carregando" hidden>Carregando…</p>
     </div>
+  </div>
+  <div id="aba-parcerias" class="aba-painel cartao" hidden>
+    <p class="ajuda">Propostas enviadas pela página <a href="seja-parceiro.html" target="_blank" rel="noopener">Seja parceiro</a>. Responda em até <strong>48 horas</strong>: a empresa consulta o resultado no site com o protocolo e o código. As aprovadas aparecem em <a href="contato.html" target="_blank" rel="noopener">Contato › Empresas parceiras</a>.</p>
+    <div class="resumo" id="resumo-par"></div>
+    <div class="filtro"><select id="f-par-status"><option value="em análise">Em análise</option><option value="aprovada">Aprovadas</option><option value="recusada">Recusadas</option><option value="encerrada">Encerradas</option><option value="">Todas</option></select></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div id="par-lista"></div>
+    <p id="par-vazio" class="contador" hidden>Nenhuma proposta nesta situação.</p>
   </div>
   <div id="aba-criatorios" class="aba-painel cartao" hidden>
     <p class="ajuda">Anúncios enviados pelos associados na página <a href="anunciar-criatorio.html" target="_blank" rel="noopener">Anuncie seu criatório</a>. Confira se é sócio (pelo CPF) e clique em <strong>Publicar no site</strong>. Só os publicados aparecem na página <a href="criatorios.html" target="_blank" rel="noopener">Criatórios</a>.</p>
@@ -146,6 +155,7 @@
 <script src="assets/editar-site.js" defer></script>
 <script src="assets/painel-criatorios.js" defer></script>
 <script src="assets/painel-pedidos.js" defer></script>
+<script src="assets/painel-parcerias.js" defer></script>
 <script src="assets/painel.js" defer></script>
 </body>
 </html>

@@ -635,3 +635,23 @@ th{font-size:.9rem}
 /* celular/tablet: mantém o tamanho anterior para não aumentar a área azul */
 @media (max-width:980px){.logo-vivo{max-width:200px;justify-self:start}}
 @media (max-width:640px){.logo-vivo{max-width:150px}}
+
+/* Seja parceiro */
+.chaves-parceria{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.chaves-parceria div{background:var(--azul-50);border:2px dashed var(--azul-500);border-radius:12px;padding:10px 18px;min-width:150px}
+.chaves-parceria small{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave)}
+.chaves-parceria strong{font:700 1.5rem ui-monospace,Consolas,monospace;color:var(--azul-950);letter-spacing:.05em}
+.status-parceria{margin-top:14px;padding:14px 16px;border-radius:12px;border-left:5px solid #8a94a6;background:#f5f7fb}
+.status-parceria strong{display:block;font-size:1.1rem}
+.status-parceria span{font-size:.85rem;color:var(--texto-suave)}
+.status-parceria p{margin:8px 0 0}
+.status-parceria.amarelo{border-color:#e0a106;background:#fff8e1}.status-parceria.verde{border-color:#2e9e5b;background:#e3f4e8}.status-parceria.vermelho{border-color:#c0392b;background:#fbe5e2}
+.status-parceria blockquote{margin:10px 0 0;padding:10px 12px;background:#fff;border-radius:8px}
+.status-parceria blockquote small{display:block;font-weight:700;font-size:.75rem;color:var(--texto-suave);margin-bottom:4px}
+.passos-simples{margin:0;padding-left:20px}.passos-simples li{margin:6px 0}
+.parceiro .tag-parceiro{display:inline-block;font-size:.78rem;font-weight:700;color:var(--azul-700);background:var(--azul-50);padding:3px 10px;border-radius:999px}
+.parceiro h3{margin:8px 0 4px}.parceiro .beneficio{font-weight:600;color:#1d6b3f}
+
+.par-texto{margin-top:12px}.par-texto small,.par-resp small{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--texto-suave)}
+.par-texto p{margin:4px 0 0;white-space:pre-wrap}.par-beneficio{font-weight:600;color:#1d6b3f}
+.par-resp{display:block;margin-top:12px}.par-resp textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1.5px solid var(--borda);border-radius:8px;margin-top:4px}

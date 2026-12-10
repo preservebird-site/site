@@ -410,4 +410,88 @@
       } catch (e) { mostrarErro(fa, e.message); btn.disabled = false; btn.textContent = 'Enviar anúncio'; }
     });
   }
+
+  // ------------------------------------------------------------ PARCERIAS
+  async function rpcArgs(funcao, args) {
+    var cab = { 'Content-Type': 'application/json', apikey: CHAVE };
+    if (/^eyJ/.test(CHAVE)) cab.Authorization = 'Bearer ' + CHAVE;
+    var r = await fetch(URL_SB + '/rest/v1/rpc/' + funcao, { method: 'POST', headers: cab, body: JSON.stringify(args || {}) });
+    var corpo = null; try { corpo = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((corpo && corpo.message) || 'Não foi possível consultar agora. Tente de novo em instantes.');
+    return corpo;
+  }
+  var fpar = document.getElementById('form-parceria');
+  if (fpar && !travarSemConfig(fpar)) {
+    var zapP = $('[name=whatsapp]', fpar); mascara(zapP, 'tel');
+    fpar.addEventListener('submit', async function (ev) {
+      ev.preventDefault(); limparErro(fpar);
+      var tel = digitos(zapP.value); zapP.setCustomValidity(tel.length >= 10 ? '' : 'WhatsApp inválido');
+      var cn = $('[name=cnpj]', fpar), cnd = digitos(cn.value); cn.setCustomValidity(!cnd || cnd.length === 14 ? '' : 'CNPJ deve ter 14 números');
+      if (!marcarInvalido(fpar)) { mostrarErro(fpar, 'Confira os campos destacados em vermelho.'); return; }
+      if ($('.isca [name=site]', fpar) && $('.isca [name=site]', fpar).value) return;   // robô
+      var d = new FormData(fpar);
+      var dados = { empresa: d.get('empresa'), cnpj: cnd, segmento: d.get('segmento'), cidade: d.get('cidade'), uf: d.get('uf'),
+        responsavel: d.get('responsavel'), whatsapp: '55' + tel, email: d.get('email'), site: d.get('site_empresa'),
+        produto: d.get('produto'), beneficio: d.get('beneficio'), aceite: !!d.get('aceite') };
+      var btn = $('button[type=submit]', fpar); btn.disabled = true; btn.textContent = 'Enviando…';
+      try {
+        var r = await rpc('solicitar_parceria', dados);
+        sucesso(fpar, '<span class="sobrelinha">Proposta recebida</span><h3>Obrigado, ' + esc(String(dados.responsavel).split(' ')[0]) + '!</h3>' +
+          '<p>Guarde estes dados para consultar a resposta:</p>' +
+          '<div class="chaves-parceria"><div><small>Protocolo</small><strong>' + esc(r.protocolo) + '</strong></div><div><small>Código</small><strong>' + esc(r.codigo) + '</strong></div></div>' +
+          '<p>A diretoria vai analisar sua proposta. <strong>Volte a esta página em até 48 horas</strong> e use o quadro <strong>“Consulte o andamento”</strong> para ver se foi aprovada.</p>' +
+          '<div class="acoes"><button type="button" class="btn btn-contorno" data-copiar-parceria>Copiar protocolo e código</button></div>');
+        var bc = document.querySelector('[data-copiar-parceria]');
+        if (bc) bc.addEventListener('click', function () { navigator.clipboard.writeText('PRESERVE – proposta de parceria\nProtocolo: ' + r.protocolo + '\nCódigo: ' + r.codigo + '\nConsulta: ' + location.origin + '/seja-parceiro.html#consultar').then(function () { bc.textContent = '✓ Copiado'; }); });
+        var fc2 = document.getElementById('form-consulta-parceria');
+        if (fc2) { fc2.protocolo.value = r.protocolo; fc2.codigo.value = r.codigo; }
+      } catch (e) { mostrarErro(fpar, e.message); btn.disabled = false; btn.textContent = 'Enviar proposta para análise'; }
+    });
+  }
+  var fcon = document.getElementById('form-consulta-parceria');
+  if (fcon) {
+    var saida = document.getElementById('resultado-parceria');
+    var ROT = { 'em análise': ['⏳ Em análise', 'Sua proposta está com a diretoria. Volte mais tarde (prazo de até 48 horas).', 'amarelo'],
+      'aprovada': ['✅ Aprovada', 'Parabéns! Sua empresa já aparece em Contato › Empresas parceiras.', 'verde'],
+      'recusada': ['❌ Não aprovada', 'Obrigado pelo interesse. Veja a resposta da diretoria abaixo.', 'vermelho'],
+      'encerrada': ['Parceria encerrada', '', 'cinza'] };
+    var qs = new URLSearchParams(location.search);
+    if (qs.get('protocolo')) fcon.protocolo.value = qs.get('protocolo');
+    fcon.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var prot = fcon.protocolo.value.trim().toUpperCase(), cod = fcon.codigo.value.trim().toUpperCase();
+      if (!prot || !cod) { saida.innerHTML = '<p class="aviso vermelho">Digite o protocolo e o código.</p>'; return; }
+      saida.innerHTML = '<p class="contador">Consultando…</p>';
+      try {
+        var r = await rpcArgs('consultar_parceria', { p_protocolo: prot, p_codigo: cod });
+        if (!r || !r.length) { saida.innerHTML = '<p class="aviso vermelho">Não encontramos proposta com esse protocolo e código. Confira e tente de novo.</p>'; return; }
+        var x = r[0], st = ROT[x.status] || [x.status, '', 'cinza'];
+        var quando = x.atualizado_em ? new Date(x.atualizado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        saida.innerHTML = '<div class="status-parceria ' + st[2] + '"><strong>' + esc(st[0]) + '</strong><span>' + esc(x.empresa) + ' · ' + esc(x.protocolo) + '</span>' +
+          (st[1] ? '<p>' + esc(st[1]) + '</p>' : '') +
+          (x.resposta ? '<blockquote><small>Resposta da diretoria' + (quando ? ' · ' + esc(quando) : '') + '</small>' + esc(x.resposta) + '</blockquote>' : '') + '</div>';
+      } catch (e) { saida.innerHTML = '<p class="aviso vermelho">' + esc(e.message) + '</p>'; }
+    });
+  }
+  var listaPar = document.getElementById('lista-parceiros');
+  if (listaPar) {
+    rpcArgs('parceiros_aprovados', {}).then(function (dados) {
+      (dados || []).forEach(function (p) {
+        var c = document.createElement('div'); c.className = 'cartao parceiro';
+        var h = document.createElement('h3'); h.textContent = p.empresa;
+        var sg = document.createElement('span'); sg.className = 'tag-parceiro'; sg.textContent = p.segmento;
+        var b = document.createElement('p'); b.className = 'beneficio'; b.textContent = '🎁 ' + p.beneficio;
+        var cid = document.createElement('p'); cid.className = 'contador'; cid.textContent = [p.cidade, p.uf].filter(Boolean).join('/');
+        var ac = document.createElement('div'); ac.className = 'acoes';
+        var z = digitos(p.whatsapp); if (z && z.length <= 11) z = '55' + z;
+        if (z) { var a = document.createElement('a'); a.className = 'btn btn-verde btn-pequeno'; a.href = 'https://wa.me/' + z + '?text=' + encodeURIComponent('Olá! Sou associado da PRESERVE e vi a parceria no site.'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'WhatsApp'; ac.appendChild(a); }
+        if (p.site) {
+          var u = p.site.trim(); if (/^@/.test(u)) u = 'https://www.instagram.com/' + u.slice(1) + '/'; else if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+          if (/^https:\/\/[\w.\-]+\.[a-z]{2,}(\/[\w\-./%?=&#@]*)?$/i.test(u)) { var s2 = document.createElement('a'); s2.className = 'btn btn-contorno btn-pequeno'; s2.href = u; s2.target = '_blank'; s2.rel = 'noopener nofollow'; s2.textContent = 'Site / Instagram'; ac.appendChild(s2); }
+        }
+        [sg, h, b, cid, ac].forEach(function (x) { c.appendChild(x); }); listaPar.appendChild(c);
+      });
+      var bl = document.getElementById('bloco-parceiros'); if (bl) bl.hidden = !(dados || []).length;
+    }).catch(function () {});
+  }
 })();
