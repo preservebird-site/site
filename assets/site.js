@@ -102,4 +102,15 @@
     };
     if (img.complete && img.naturalWidth === 0) esconder(); else img.addEventListener('error', esconder);
   });
+  // Logo animada: inclina acompanhando o mouse e gira ao clicar
+  var lv = document.querySelector('.logo-vivo');
+  if (lv && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    lv.addEventListener('mousemove', function (ev) {
+      var r = lv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+      lv.style.setProperty('--ry', (x * 22).toFixed(1) + 'deg'); lv.style.setProperty('--rx', (-y * 22).toFixed(1) + 'deg');
+    });
+    lv.addEventListener('mouseleave', function () { lv.style.setProperty('--rx', '0deg'); lv.style.setProperty('--ry', '0deg'); });
+    lv.addEventListener('click', function () { lv.classList.remove('girando'); void lv.offsetWidth; lv.classList.add('girando'); });
+    lv.addEventListener('animationend', function (ev) { if (ev.animationName === 'logo-giro') lv.classList.remove('girando'); });
+  }
 })();
