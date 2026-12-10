@@ -611,3 +611,4 @@ th{font-size:.9rem}
 @media (prefers-reduced-motion:reduce){.zap,.zap svg,.zap::before,.zap::after{animation:none!important}}
 /* ondas de chamada do WhatsApp em vermelho */
 .zap::before,.zap::after{border-color:#e53935}
+.faixa-aves{background:#00163d}.faixa-aves img{max-width:none}
