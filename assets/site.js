@@ -113,4 +113,75 @@
     lv.addEventListener('click', function () { lv.classList.remove('girando'); void lv.offsetWidth; lv.classList.add('girando'); });
     lv.addEventListener('animationend', function (ev) { if (ev.animationName === 'logo-giro') lv.classList.remove('girando'); });
   }
+  // Cena das aves: voo suave (periquito e canário), pausa fora da tela, entrada suave
+  var cena = document.getElementById('cena-aves');
+  if (cena) {
+    var mostrar = function () { cena.classList.add('pronta'); };
+    var imgs = cena.querySelectorAll('img'), faltam = imgs.length;
+    imgs.forEach(function (im) { if (im.complete) { if (--faltam === 0) mostrar(); } else im.addEventListener('load', function () { if (--faltam === 0) mostrar(); }); });
+    setTimeout(mostrar, 2500);
+    var semMov = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var visivel = true, rodando = false;
+    var periq = cena.querySelector('.ave-periquito'), canar = cena.querySelector('.ave-canario');
+    // caminho do periquito (em % da cena, a partir da posição original); laço fechado
+    var P = [[0, 0], [7, -1], [15, 5], [24, 12], [32, 9], [38, 2], [37, -3], [31, -1], [24, 6], [15, 13], [7, 9], [2, 3]];
+    function cr(p0, p1, p2, p3, t) {   // Catmull-Rom
+      var t2 = t * t, t3 = t2 * t;
+      return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+    }
+    function ponto(u) {   // u em [0,1) ao longo do laço
+      var n = P.length, x = u * n, i = Math.floor(x), t = x - i;
+      var a = P[(i - 1 + n) % n], b = P[i % n], c = P[(i + 1) % n], d = P[(i + 2) % n];
+      return [cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t)];
+    }
+    var VOO = 11, PAIRA = 3.2, CICLO = VOO + PAIRA;   // segundos
+    var estP = { flip: 1 }, estC = { flip: 1 };
+    var suave = function (x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+    function aplicar(el, est, x, y, vx, vy, flap, t) {
+      var W = cena.clientWidth, H = cena.clientHeight;
+      var alvo = Math.abs(vx) > 0.02 ? (vx > 0 ? 1 : -1) : est.flip > 0 ? 1 : -1;
+      est.flip += (alvo - est.flip) * 0.12;                   // vira o corpo suavemente
+      var incl = Math.max(-22, Math.min(22, Math.atan2(vy, Math.abs(vx) + 0.0001) * 180 / Math.PI * 0.55));
+      el.style.transform = 'translate(' + (x * W / 100).toFixed(1) + 'px,' + (y * H / 100).toFixed(1) + 'px) rotate(' + (incl * (est.flip >= 0 ? 1 : -1)).toFixed(2) + 'deg) scaleX(' + est.flip.toFixed(3) + ')';
+      var img = el.firstElementChild;
+      if (img) img.style.transform = 'scaleY(' + flap.toFixed(3) + ')';
+    }
+    var t0 = null, ant = null;
+    function quadro(ts) {
+      if (!visivel) { rodando = false; return; }
+      if (t0 === null) t0 = ts;
+      var t = (ts - t0) / 1000;
+      if (periq) {
+        var c = t % CICLO, x, y, vx, vy, flap;
+        if (c < VOO) {
+          var u = suave(c / VOO), du = 0.004;
+          var p = ponto(u), q = ponto(Math.min(u + du, 0.9999));
+          x = p[0]; y = p[1]; vx = q[0] - p[0]; vy = q[1] - p[1];
+          var subindo = vy < 0, rapido = Math.hypot(vx, vy) > 0.05;
+          var amp = subindo ? 0.32 : rapido ? 0.12 : 0.24;    // sobe batendo forte, desce planando
+          flap = 1 - amp * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * (subindo ? 11 : 7)));
+        } else {                                              // paira perto de casa
+          var h = (c - VOO);
+          x = 0.6 * Math.sin(h * 2.1); y = 0.9 * Math.sin(h * 3.3); vx = Math.cos(h * 2.1) * 0.01; vy = 0;
+          flap = 1 - 0.3 * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 12));
+        }
+        aplicar(periq, estP, x, y, vx, vy, flap, t);
+      }
+      if (canar) {
+        var cx = 1.1 * Math.sin(t * 0.9) + 0.5 * Math.sin(t * 2.3), cy = 1.4 * Math.sin(t * 1.3) + 0.45 * Math.sin(t * 3.1);
+        var cvx = 0.99 * Math.cos(t * 0.9) + 1.15 * Math.cos(t * 2.3), cvy = 1.82 * Math.cos(t * 1.3) + 1.4 * Math.cos(t * 3.1);
+        aplicar(canar, estC, cx, cy, cvx * 0.004, cvy * 0.002, 1 - 0.26 * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 13)), t);
+      }
+      requestAnimationFrame(quadro);
+    }
+    function iniciar() { if (!rodando && !semMov) { rodando = true; t0 = t0 === null ? null : performance.now() - (ant || 0); requestAnimationFrame(quadro); } }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visivel = es[0].isIntersecting;
+        cena.toggleAttribute('data-pausado', !visivel);
+        if (visivel) iniciar(); else if (t0 !== null) ant = performance.now() - t0;
+      }, { threshold: 0.05 }).observe(cena);
+    } else iniciar();
+    document.addEventListener('visibilitychange', function () { visivel = !document.hidden; if (visivel) iniciar(); });
+  }
 })();
