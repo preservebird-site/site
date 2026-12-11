@@ -184,4 +184,15 @@
     } else iniciar();
     document.addEventListener('visibilitychange', function () { visivel = !document.hidden; if (visivel) iniciar(); });
   }
+  // Vídeo das aves: só roda quando está na tela; parado para quem prefere menos movimento
+  var vid = document.querySelector('.video-aves');
+  if (vid) {
+    var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduz) { vid.removeAttribute('autoplay'); vid.pause(); }
+    else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } else vid.pause();
+      }, { threshold: 0.1 }).observe(vid);
+    }
+  }
 })();

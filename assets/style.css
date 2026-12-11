@@ -727,3 +727,6 @@ th{font-size:.9rem}
 .cena-aves .ave.voa{transition:opacity .9s ease;will-change:transform}
 @media (prefers-reduced-motion:reduce){.cena-aves .ave,.cena-aves .ave img,.sol-brilho{animation:none!important}}
 .cena-aves .ave.voa{transform-origin:50% 50%}.cena-aves .ave.voa img{transform-origin:50% 45%}
+/* vídeo das aves */
+.cena-aves.cena-video{aspect-ratio:1920/646;background:#2a1208 url(../img/video/aves-capa.jpg) center/cover no-repeat}
+.cena-video .video-aves{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
