@@ -730,3 +730,28 @@ th{font-size:.9rem}
 /* vídeo das aves */
 .cena-aves.cena-video{aspect-ratio:1920/646;background:#2a1208 url(../img/video/aves-capa.jpg) center/cover no-repeat}
 .cena-video .video-aves{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* situação do pedido: escolher e salvar */
+.ped-st-box{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.ped-st-linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ped-st-salvar[disabled]{opacity:.45;cursor:default}
+.ped-st-salvar.pendente{animation:st-pisca 1.2s ease-in-out infinite}
+@keyframes st-pisca{50%{box-shadow:0 0 0 5px rgba(244,196,48,.45)}}
+.ped-st-info{font-size:.76rem;color:#5b6b85;max-width:300px;text-align:right}
+@media (prefers-reduced-motion:reduce){.ped-st-salvar.pendente{animation:none}}
+/* aba situação dos pedidos */
+.sit-resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:16px}
+.sit-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:#f3f6fb;cursor:pointer;font:inherit;text-align:left;border-left:5px solid #9aa8bd}
+.sit-card strong{font-size:1.35rem;line-height:1.1;color:#0b2a5b}
+.sit-card span{font-size:.78rem;color:#44526a}
+.sit-card.ativo{border-color:#0b2a5b;background:#fff;box-shadow:0 2px 10px rgba(11,42,91,.15)}
+.sit-card.azul{border-left-color:#1e6fd9}.sit-card.roxo{border-left-color:#7b4bd1}.sit-card.amarelo{border-left-color:#e0a800}.sit-card.verde{border-left-color:#2e9d4b}.sit-card.ciano{border-left-color:#0f9bb3}.sit-card.verde-escuro{border-left-color:#1b6b34}.sit-card.vermelho{border-left-color:#d64545}.sit-card.todos{border-left-color:#0b2a5b}
+.sit-selo{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;color:#fff;background:#1e6fd9;white-space:nowrap}
+.sit-selo.roxo{background:#7b4bd1}.sit-selo.amarelo{background:#e0a800;color:#3a2a00}.sit-selo.verde{background:#2e9d4b}.sit-selo.ciano{background:#0f9bb3}.sit-selo.verde-escuro{background:#1b6b34}.sit-selo.vermelho{background:#d64545}
+.sit-quando{display:block;margin-top:4px;font-size:.74rem;color:#5b6b85}
+.sit-prot{font:700 .82rem ui-monospace,Menlo,Consolas,monospace;background:#e8effa;color:#0b2a5b;border:0;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.sit-prot:hover{background:#0b2a5b;color:#fff}
+#tab-sit tr[data-status="cancelado"] td{color:#8a8f99}
+.sit-tempo{list-style:none;margin:6px 0;padding:0 0 0 14px;border-left:3px solid #d5deeb;display:flex;flex-direction:column;gap:8px}
+.sit-tempo li{font-size:.85rem;color:#33415c}
+.sit-tempo .sit-aviso{color:#8a6d00;font-style:italic}
+@media (max-width:700px){.ped-st-box,.ped-st-linha{align-items:stretch;justify-content:flex-start}.ped-st-info{text-align:left}}

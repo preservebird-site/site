@@ -136,20 +136,21 @@
       return;
     }
     var quem = usuarioDe((sessao() || {}).email || '');
-    try { var m = await api('rpc/meu_acesso', { metodo: 'POST', corpo: {} }); if (m && m[0]) { quem = (m[0].nome || quem) + ' · ' + (m[0].papel === 'adm' ? 'ADM' : 'Diretor'); $('[data-aba=editar]').hidden = m[0].papel !== 'adm'; } } catch (e) {}
+    try { var m = await api('rpc/meu_acesso', { metodo: 'POST', corpo: {} }); if (m && m[0]) { NOME_LOGADO = m[0].nome || ''; quem = (m[0].nome || quem) + ' · ' + (m[0].papel === 'adm' ? 'ADM' : 'Diretor'); $('[data-aba=editar]').hidden = m[0].papel !== 'adm'; } } catch (e) {}
     $('#usuario').textContent = quem;
     mostrar('tela-painel');
     abrirAba(location.hash.replace('#', '') || 'cadastros');
   }
 
   // ------------------------------------------------------------ abas
-  var DADOS = { cadastros: [], pedidos: [], bitolas: [] };
+  var DADOS = { cadastros: [], pedidos: [], bitolas: [], hist: null };
+  var NOME_LOGADO = '';
   if (window.EditarSite) window.EditarSite.iniciar(api, aviso);
   if (window.PainelCriatorios) window.PainelCriatorios.iniciar(api, aviso);
   if (window.PainelParcerias) window.PainelParcerias.iniciar(api, aviso);
   document.querySelectorAll('[data-aba]').forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); }); });
   function abrirAba(nome) {
-    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar', 'criatorios', 'parcerias'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
+    if (['cadastros', 'pedidos', 'bitolas', 'socios', 'editar', 'criatorios', 'parcerias', 'situacao'].indexOf(nome) < 0 || (nome === 'editar' && $('[data-aba=editar]').hidden)) nome = 'cadastros';
     document.querySelectorAll('[data-aba]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false'); });
     document.querySelectorAll('.aba-painel').forEach(function (p) { p.hidden = p.id !== 'aba-' + nome; });
     history.replaceState(null, '', '#' + nome);
@@ -161,7 +162,7 @@
     var alvo = $('#aba-' + nome + ' .carregando'); if (alvo) alvo.hidden = false;
     try {
       if (nome === 'cadastros') { DADOS.cadastros = await api('cadastros?select=*&order=criado_em.desc'); desenharCadastros(); }
-      if (nome === 'pedidos') {
+      if (nome === 'pedidos' || nome === 'situacao') {
         var peds = await api('pedidos_anilhas?select=*&order=criado_em.desc');
         var its = await api('pedidos_anilhas_itens?select=*');
         var porPed = {};
@@ -173,8 +174,11 @@
           p.itens = p._itens.map(function (i) { return i.quantidade + '× ' + Number(i.bitola).toFixed(2).replace('.', ',') + ' mm ' + (i.tipo === 'aco' ? 'aço' : 'alumínio') + ' (' + i.especie + ')'; }).join('; ');
         });
         DADOS.pedidos = peds;
-        DADOS.socios = window.SociosClube ? await window.SociosClube.obterSocios(true) : null;
-        desenharPedidos();
+        try { DADOS.hist = await api('pedidos_status_hist?select=*&order=alterado_em.asc'); } catch (eh) { DADOS.hist = null; }
+        if (nome === 'pedidos') {
+          DADOS.socios = window.SociosClube ? await window.SociosClube.obterSocios(true) : null;
+          desenharPedidos();
+        } else if (window.PainelSituacao) window.PainelSituacao.desenhar(DADOS, ctxSituacao());
       }
       if (nome === 'socios' && window.SociosClube) { await window.SociosClube.carregar(); }
       if (nome === 'editar' && window.EditarSite) { await window.EditarSite.carregar(); }
@@ -288,6 +292,8 @@
         selStatus: function (atual, fn) { return selStatus(ST_PED, atual, fn); },
         salvarPedido: function (p, corpo) { return api('pedidos_anilhas?protocolo=eq.' + encodeURIComponent(p.protocolo), { metodo: 'PATCH', corpo: corpo, prefer: 'return=minimal' }); },
         redesenhar: function () { resumo($('#resumo-ped'), DADOS.pedidos, ST_PED); },
+        quem: function () { return NOME_LOGADO; },
+        registrarHist: function (p, antes, novo) { if (DADOS.hist) DADOS.hist.push({ pedido_id: p.id, protocolo: p.protocolo, status_antes: antes, status_novo: novo, alterado_em: p.status_em, alterado_por: NOME_LOGADO }); },
         associadosNoMes: function (p) { var m = mesDe(p), c = {}; DADOS.pedidos.forEach(function (x) { if (mesDe(x) === m && x.status !== 'cancelado') c[x.cpf] = 1; }); return Object.keys(c).length || 1; }
       });
       $('#total-ped').textContent = lista.length + ' pedido(s) · ' + tot0 + ' anilhas';
@@ -323,6 +329,11 @@
       corpo.appendChild(det);
     });
     $('#total-ped').textContent = lista.length + ' pedido(s) · ' + tot + ' anilhas';
+  }
+
+  function ctxSituacao() {
+    return { aviso: aviso, MOD: MOD, ENT: ENT, ST_PED: ST_PED, telZap: telZap, cpfFmt: cpfFmt, dataBR: dataBR, norm: norm, baixarCSV: baixarCSV,
+      abrirPedido: function (prot) { $('#f-ped-busca').value = prot; $('#f-ped-status').value = ''; $('#f-ped-mes').value = ''; if (window.PainelPedidos && window.PainelPedidos.abrir) window.PainelPedidos.abrir(prot); abrirAba('pedidos'); } };
   }
 
   // ------------------------------------------------------------ total por bitola

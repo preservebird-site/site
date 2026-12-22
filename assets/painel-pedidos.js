@@ -36,6 +36,37 @@
   }
   function unitario(item, p) { return item.valor_unitario != null ? Number(item.valor_unitario) : precoTabela(item, p); }
 
+  // ---------------------------------------------------------------- situação: escolher e salvar
+  var ST_LISTA = ['novo', 'confirmado', 'aguardando pagamento', 'pago', 'enviado à FOB', 'recebido no clube', 'entregue', 'cancelado'];
+  function stClasse(v) { return 'st-' + String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-'); }
+  function dataHora(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function seletorStatus(p, ctx, aoSalvar) {
+    var sel = el('select', { classe: 'sel-status ' + stClasse(p.status), 'aria-label': 'Situação do pedido' });
+    ST_LISTA.forEach(function (o) { var op = el('option', { value: o, texto: o }); if (o === p.status) op.selected = true; sel.appendChild(op); });
+    var bt = el('button', { type: 'button', classe: 'btn btn-primario btn-pequeno ped-st-salvar', texto: 'Salvar situação', disabled: '' });
+    var info = el('small', { classe: 'ped-st-info', texto: p.status_em ? '✓ Salva em ' + dataHora(p.status_em) + (p.status_por ? ' por ' + p.status_por : '') : '' });
+    sel.addEventListener('change', function () {
+      var mudou = sel.value !== p.status;
+      sel.className = 'sel-status ' + stClasse(sel.value);
+      bt.disabled = !mudou; bt.classList.toggle('pendente', mudou);
+      info.textContent = mudou ? 'Alterado de "' + p.status + '" — clique em Salvar situação' : (p.status_em ? '✓ Salva em ' + dataHora(p.status_em) + (p.status_por ? ' por ' + p.status_por : '') : '');
+    });
+    bt.addEventListener('click', async function () {
+      var v = sel.value; if (v === p.status) return;
+      if (v === 'cancelado' && !confirm('Cancelar o pedido ' + p.protocolo + ' de ' + p.nome + '?\nEle deixa de contar no total por bitola e no frete do mês.')) return;
+      bt.disabled = true; bt.textContent = 'Salvando…'; sel.disabled = true;
+      try {
+        await ctx.salvarPedido(p, { status: v });
+        var antes = p.status; p.status = v; p.status_em = new Date().toISOString(); p.status_por = ctx.quem ? ctx.quem() : p.status_por;
+        if (ctx.registrarHist) ctx.registrarHist(p, antes, v);
+        ctx.aviso('Situação do pedido ' + p.protocolo + ' salva: "' + v + '".');
+        ctx.redesenhar(); if (p._atualizarLinha) p._atualizarLinha();
+        aoSalvar();
+      } catch (err) { bt.disabled = false; bt.textContent = 'Salvar situação'; sel.disabled = false; ctx.aviso('Não foi possível salvar: ' + err.message, 'vermelho'); }
+    });
+    return el('div', { classe: 'ped-st-box' }, [el('div', { classe: 'ped-st-linha' }, [sel, bt]), info]);
+  }
+
   // ---------------------------------------------------------------- cartão do pedido
   function cartao(p, ctx) {
     var itens = p._itens || [];
@@ -65,7 +96,7 @@
       ]),
       el('div', { classe: 'ped-status' }, [
         el('label', { classe: 'ped-rot', texto: 'Situação do pedido' }),
-        ctx.selStatus(p.status, function (v) { return ctx.salvarPedido(p, { status: v }).then(function () { p.status = v; ctx.redesenhar(); setTimeout(function () { var novo = cartao(p, ctx); card.replaceWith(novo); }, 0); }); })
+        seletorStatus(p, ctx, function () { var novo = cartao(p, ctx); card.replaceWith(novo); })
       ])
     ]));
 
@@ -141,7 +172,7 @@
         }
         var corpo = { desconto: num(inDesc.value), frete: num(inFrete.value), valor_total: r.faltando ? null : r.total };
         await ctx.salvarPedido(p, corpo);
-        Object.assign(p, corpo);
+        Object.assign(p, corpo); if (p._atualizarLinha) p._atualizarLinha();
         btSalvar.textContent = '✓ Salvo';
         ctx.aviso('Valores do pedido ' + p.protocolo + ' salvos.' + (r.faltando ? ' Falta o valor de algum item, por isso o total ainda não foi gravado.' : ''));
       } catch (err) { btSalvar.disabled = false; btSalvar.textContent = 'Salvar valores'; ctx.aviso(err.message, 'vermelho'); }
@@ -199,10 +230,13 @@
     var detalhe = el('div', { classe: 'ped-detalhe' });
     var flag = el('button', { type: 'button', classe: 'ped-flag ' + (COR_ST[p.status] || 'azul'), 'aria-expanded': ABERTOS[p.protocolo] ? 'true' : 'false',
       title: 'Ver o pedido de anilhas', texto: '🚩 ' + p.protocolo });
-    var resumo = el('div', { classe: 'ped-linha-res' }, [
-      el('strong', { classe: 'ped-linha-nome', texto: p.nome }),
-      el('span', { classe: 'ped-linha-info', texto: (isNaN(dt) ? '' : dt.toLocaleDateString('pt-BR') + ' · ') + (p.total_anilhas || 0) + ' anilhas · ' + (p.status || '') + (p.valor_total != null ? ' · ' + brl(p.valor_total) : '') })
-    ]);
+    var info = el('span', { classe: 'ped-linha-info' });
+    var resumo = el('div', { classe: 'ped-linha-res' }, [el('strong', { classe: 'ped-linha-nome', texto: p.nome }), info]);
+    p._atualizarLinha = function () {
+      info.textContent = (isNaN(dt) ? '' : dt.toLocaleDateString('pt-BR') + ' · ') + (p.total_anilhas || 0) + ' anilhas · ' + (p.status || '') + (p.valor_total != null ? ' · ' + brl(p.valor_total) : '');
+      flag.className = 'ped-flag ' + (COR_ST[p.status] || 'azul'); box.setAttribute('data-status', p.status);
+    };
+    p._atualizarLinha();
     var topo = el('div', { classe: 'ped-linha-topo' }, [flag, resumo, el('span', { classe: 'ped-seta', texto: '▾' })]);
     function abrir(sim) {
       ABERTOS[p.protocolo] = sim; box.classList.toggle('aberto', sim); flag.setAttribute('aria-expanded', sim ? 'true' : 'false');
@@ -215,6 +249,7 @@
   }
 
   window.PainelPedidos = {
+    abrir: function (prot) { ABERTOS[prot] = true; },
     desenhar: function (lista, ctx) {
       var wrap = document.getElementById('lista-ped'); wrap.innerHTML = '';
       lista.forEach(function (p) { wrap.appendChild(linha(p, ctx)); });

@@ -51,6 +51,7 @@
   <div class="abas" role="tablist">
     <button type="button" role="tab" data-aba="cadastros" aria-selected="true">Cadastros de associados</button>
     <button type="button" role="tab" data-aba="pedidos" aria-selected="false">Pedidos de anilhas</button>
+    <button type="button" role="tab" data-aba="situacao" aria-selected="false">Situação dos pedidos</button>
     <button type="button" role="tab" data-aba="bitolas" aria-selected="false">Total por bitola (pedido FOB)</button>
     <button type="button" role="tab" data-aba="criatorios" aria-selected="false">Criatórios <span class="cri-n chip st-novo" hidden></span></button>
     <button type="button" role="tab" data-aba="parcerias" aria-selected="false">Parcerias <span class="cri-n chip st-novo" hidden></span></button>
@@ -74,6 +75,16 @@
     <div id="lista-ped" class="lista-pedidos"></div>
     <p class="contador" id="total-ped"></p>
     <p id="vazio-ped" class="contador" hidden>Nenhum pedido encontrado.</p>
+  </div>
+
+  <div id="aba-situacao" class="aba-painel cartao" hidden>
+    <p class="ajuda">Situação de cada pedido de anilhas e o histórico das mudanças (data, hora e quem alterou). Para mudar a situação, abra o pedido na aba <strong>Pedidos de anilhas</strong>, escolha a nova situação e clique em <strong>Salvar situação</strong>.</p>
+    <div class="sit-resumo" id="sit-resumo"></div>
+    <div class="filtro"><input id="f-sit-busca" type="search" placeholder="Buscar nome, CPF, protocolo…"><select id="f-sit-mes"><option value="">Todos os meses</option></select><button class="btn btn-contorno btn-pequeno" type="button" id="exp-sit">⬇ Exportar Excel (CSV)</button></div>
+    <p class="carregando" hidden>Carregando…</p>
+    <div class="tabela-wrap"><table id="tab-sit" class="tabela-painel"><thead><tr><th>Pedido</th><th>Associado</th><th>Pedido em</th><th>Anilhas</th><th>Total</th><th>Situação</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="contador" id="sit-total"></p>
+    <p id="sit-vazio" class="contador" hidden>Nenhum pedido nesta situação.</p>
   </div>
 
   <div id="aba-bitolas" class="aba-painel cartao" hidden>
@@ -155,6 +166,7 @@
 <script src="assets/editar-site.js" defer></script>
 <script src="assets/painel-criatorios.js" defer></script>
 <script src="assets/painel-pedidos.js" defer></script>
+<script src="assets/painel-situacao.js" defer></script>
 <script src="assets/painel-parcerias.js" defer></script>
 <script src="assets/painel.js" defer></script>
 </body>
