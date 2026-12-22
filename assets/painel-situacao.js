@@ -45,7 +45,7 @@
     var h = histDe(p);
     var itens = [el('li', {}, [selo('novo'), el('span', { texto: ' Pedido recebido pelo site · ' + C.dataBR(p.criado_em) })])];
     h.forEach(function (x) {
-      itens.push(el('li', {}, [selo(x.status_novo), el('span', { texto: ' ' + (x.status_antes ? 'de "' + x.status_antes + '" · ' : '') + C.dataBR(x.alterado_em) + (x.alterado_por ? ' · por ' + x.alterado_por : '') })]));
+      itens.push(el('li', {}, [selo(x.status_novo), el('span', { texto: ' ' + (x.status_antes ? 'de "' + x.status_antes + '" · ' : '') + C.dataBR(x.alterado_em) + (x.alterado_por ? ' · por ' + x.alterado_por : '') + (x.motivo ? ' · ' + x.motivo : '') })]));
     });
     if (D.hist === null) itens.push(el('li', { classe: 'sit-aviso' }, [el('span', { texto: 'O histórico das mudanças começa a ser guardado depois de rodar o 08-situacao-pedidos.sql no Supabase.' })]));
     else if (!h.length && p.status !== 'novo') itens.push(el('li', { classe: 'sit-aviso' }, [el('span', { texto: 'Situação alterada antes do histórico existir.' })]));
@@ -94,7 +94,7 @@
         var h = histDe(p), ult = h[h.length - 1];
         return [p.protocolo, p.nome, C.cpfFmt(p.cpf), C.dataBR(p.criado_em), p.total_anilhas, p.valor_total == null ? '' : String(p.valor_total).replace('.', ','), p.status,
           C.dataBR(p.status_em || (ult && ult.alterado_em) || ''), p.status_por || (ult && ult.alterado_por) || '',
-          h.map(function (x) { return C.dataBR(x.alterado_em) + ' ' + x.status_novo; }).join(' > ')];
+          h.map(function (x) { return C.dataBR(x.alterado_em) + ' ' + x.status_novo + (x.motivo ? ' (' + x.motivo + ')' : ''); }).join(' > ')];
       }));
   });
 

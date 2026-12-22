@@ -64,7 +64,42 @@
         aoSalvar();
       } catch (err) { bt.disabled = false; bt.textContent = 'Salvar situação'; sel.disabled = false; ctx.aviso('Não foi possível salvar: ' + err.message, 'vermelho'); }
     });
+    if (p.status === 'cancelado') return travado(p, ctx, aoSalvar);
     return el('div', { classe: 'ped-st-box' }, [el('div', { classe: 'ped-st-linha' }, [sel, bt]), info]);
+  }
+
+  // pedido cancelado: situação travada; só reabre com motivo + senha de quem está logado
+  function travado(p, ctx, aoSalvar) {
+    var sel = el('select', { classe: 'sel-status st-cancelado', 'aria-label': 'Situação do pedido', disabled: '' }, [el('option', { texto: 'cancelado' })]);
+    var info = el('small', { classe: 'ped-st-info', texto: '🔒 Cancelado' + (p.status_em ? ' em ' + dataHora(p.status_em) + (p.status_por ? ' por ' + p.status_por : '') : '') + ' — travado' });
+    var form = el('form', { classe: 'ped-reabrir', hidden: '' });
+    var novo = el('select', { 'aria-label': 'Nova situação' });
+    ST_LISTA.filter(function (o) { return o !== 'cancelado'; }).forEach(function (o) { novo.appendChild(el('option', { value: o, texto: o })); });
+    var motivo = el('input', { type: 'text', maxlength: '300', placeholder: 'Motivo (ex.: associado desistiu do cancelamento)', required: '' });
+    var senha = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Sua senha do painel', required: '' });
+    var erro = el('small', { classe: 'ped-reabrir-erro', hidden: '' });
+    var ok = el('button', { type: 'submit', classe: 'btn btn-primario btn-pequeno', texto: 'Confirmar e reabrir' });
+    var bt = el('button', { type: 'button', classe: 'btn btn-contorno btn-pequeno ped-bt-reabrir', texto: '🔒 Reabrir pedido', onclick: function () {
+      form.hidden = !form.hidden; bt.textContent = form.hidden ? '🔒 Reabrir pedido' : 'Voltar'; if (!form.hidden) motivo.focus();
+    } });
+    [el('strong', { texto: 'Reabrir pedido cancelado' }),
+     el('label', {}, ['Nova situação', novo]), el('label', {}, ['Motivo', motivo]), el('label', {}, ['Confirme com sua senha', senha]),
+     erro, ok].forEach(function (x) { form.appendChild(x); });
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault(); erro.hidden = true;
+      if (motivo.value.trim().length < 5) { erro.textContent = 'Informe o motivo da reabertura.'; erro.hidden = false; return; }
+      ok.disabled = true; ok.textContent = 'Conferindo…';
+      try {
+        await ctx.reabrir(p, novo.value, motivo.value.trim(), senha.value);
+        senha.value = '';
+        var antes = p.status; p.status = novo.value; p.status_em = new Date().toISOString(); p.status_por = ctx.quem ? ctx.quem() : p.status_por;
+        if (ctx.registrarHist) ctx.registrarHist(p, antes, p.status, 'Reaberto: ' + motivo.value.trim());
+        ctx.aviso('Pedido ' + p.protocolo + ' reaberto como "' + p.status + '".');
+        ctx.redesenhar(); if (p._atualizarLinha) p._atualizarLinha();
+        aoSalvar();
+      } catch (err) { senha.value = ''; erro.textContent = err.message; erro.hidden = false; ok.disabled = false; ok.textContent = 'Confirmar e reabrir'; }
+    });
+    return el('div', { classe: 'ped-st-box' }, [el('div', { classe: 'ped-st-linha' }, [sel, bt]), info, form]);
   }
 
   // ---------------------------------------------------------------- cartão do pedido

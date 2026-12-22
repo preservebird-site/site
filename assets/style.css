@@ -755,3 +755,11 @@ th{font-size:.9rem}
 .sit-tempo li{font-size:.85rem;color:#33415c}
 .sit-tempo .sit-aviso{color:#8a6d00;font-style:italic}
 @media (max-width:700px){.ped-st-box,.ped-st-linha{align-items:stretch;justify-content:flex-start}.ped-st-info{text-align:left}}
+/* pedido cancelado travado / reabrir com senha */
+.ped-bt-reabrir{white-space:nowrap}
+.ped-reabrir{display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin-top:4px;padding:12px;border:1px solid #f0c9c9;border-radius:12px;background:#fff7f7;text-align:left}
+.ped-reabrir[hidden]{display:none}
+.ped-reabrir strong{color:#b23434;font-size:.9rem}
+.ped-reabrir label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:600;color:#44526a}
+.ped-reabrir input,.ped-reabrir select{font:inherit;font-weight:400;padding:7px 9px;border:1px solid #cfd8e6;border-radius:8px;background:#fff}
+.ped-reabrir-erro{color:#b23434;font-weight:600}

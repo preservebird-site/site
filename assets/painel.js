@@ -293,7 +293,18 @@
         salvarPedido: function (p, corpo) { return api('pedidos_anilhas?protocolo=eq.' + encodeURIComponent(p.protocolo), { metodo: 'PATCH', corpo: corpo, prefer: 'return=minimal' }); },
         redesenhar: function () { resumo($('#resumo-ped'), DADOS.pedidos, ST_PED); },
         quem: function () { return NOME_LOGADO; },
-        registrarHist: function (p, antes, novo) { if (DADOS.hist) DADOS.hist.push({ pedido_id: p.id, protocolo: p.protocolo, status_antes: antes, status_novo: novo, alterado_em: p.status_em, alterado_por: NOME_LOGADO }); },
+        registrarHist: function (p, antes, novo, motivo) { if (DADOS.hist) DADOS.hist.push({ pedido_id: p.id, protocolo: p.protocolo, status_antes: antes, status_novo: novo, alterado_em: p.status_em, alterado_por: NOME_LOGADO, motivo: motivo || null }); },
+        reabrir: async function (p, novo, motivo, senha) {
+          var em = (sessao() || {}).email;
+          if (!em) throw new Error('Saia e entre de novo no painel para poder reabrir.');
+          if (!senha) throw new Error('Digite sua senha.');
+          var j;
+          try { j = await auth('token?grant_type=password', { email: em, password: senha }); }
+          catch (e) { throw new Error(/incorretos/.test(e.message) ? 'Senha incorreta. O pedido continua cancelado.' : e.message); }
+          guardarTokens(j);
+          try { await api('rpc/reabrir_pedido', { metodo: 'POST', corpo: { p_protocolo: p.protocolo, p_status: novo, p_motivo: motivo } }); }
+          catch (e) { throw new Error(/reabrir_pedido|could not find|404/i.test(e.message) ? 'Falta rodar o 09-trava-pedido-cancelado.sql no Supabase.' : e.message); }
+        },
         associadosNoMes: function (p) { var m = mesDe(p), c = {}; DADOS.pedidos.forEach(function (x) { if (mesDe(x) === m && x.status !== 'cancelado') c[x.cpf] = 1; }); return Object.keys(c).length || 1; }
       });
       $('#total-ped').textContent = lista.length + ' pedido(s) · ' + tot0 + ' anilhas';
