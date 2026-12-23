@@ -766,8 +766,8 @@ th{font-size:.9rem}
 /* transição entre páginas: ave voando (fotos em camadas, asas batendo) */
 .tr-ave{position:fixed;left:0;top:0;z-index:100001;pointer-events:none;will-change:transform}
 .tr-gira,.tr-bob{position:absolute;inset:0}
-.tr-voo img{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform}
-.tr-voo .tr-bob{filter:drop-shadow(0 14px 16px rgba(0,0,0,.3))}
+.tr-voo img{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:-webkit-optimize-contrast}
+.tr-voo .tr-bob{filter:drop-shadow(0 12px 10px rgba(0,0,0,.22))}
 .tr-voo .tr-c-tras{filter:brightness(.88)}
 @media (prefers-reduced-motion:reduce){.tr-ave{display:none!important}}
 /* painel: tela de carregamento após o login */

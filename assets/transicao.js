@@ -73,7 +73,7 @@
       document.body.appendChild(w);
       var an = [bater(w.querySelector('.tr-c-frente'), a.frente, a.bate), bater(w.querySelector('.tr-c-tras'), a.tras, a.bate, a.bate * 30)];
       an.push(w.querySelector('.tr-bob').animate([{ transform: 'translateY(2%)' }, { transform: 'translateY(-3%)', offset: .45 }, { transform: 'translateY(2%)' }], { duration: a.bate * 1000, iterations: Infinity }));
-      var voo = w.animate(trajeto(dir, larg), { duration: 2300, easing: 'cubic-bezier(.4,.0,.6,1)', fill: 'both' });
+      var voo = w.animate(trajeto(dir, larg), { duration: 4200, easing: 'cubic-bezier(.35,.0,.65,1)', fill: 'both' });
       voo.onfinish = function () { an.forEach(function (x) { x.cancel(); }); w.remove(); };
     }
     Array.prototype.forEach.call(imgs, function (im) { if (im.complete) falta--; else im.onload = im.onerror = function () { if (--falta <= 0) pronto(); }; });
@@ -84,9 +84,19 @@
   }
 
   function iniciar() {
-    var ref = document.referrer, interna = false;
-    try { interna = ref && new URL(ref).origin === location.origin && new URL(ref).pathname !== location.pathname; } catch (e) {}
-    if (interna) setTimeout(voar, 60);
+    var ref = document.referrer, interna = ss.get('preserve_tr_vem') === '1';
+    try { sessionStorage.removeItem('preserve_tr_vem'); } catch (e) {}
+    try { if (!interna) interna = !!ref && new URL(ref).origin === location.origin && new URL(ref).pathname !== location.pathname; } catch (e) {}
+    // marca a navegação ao clicar em qualquer link do próprio site (menu, submenu, botões, rodapé)
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[href]'); if (!a || ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (a.target && a.target !== '_self') return;
+      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+      if (u.origin !== location.origin || !/(\.html?$|\/$)/.test(u.pathname) || /admin\.html$/.test(u.pathname)) return;
+      if (u.pathname === location.pathname && u.hash) return;
+      ss.set('preserve_tr_vem', '1');
+    }, true);
+    if (interna) setTimeout(voar, 80);
     var i = parseInt(ss.get(K_AVE) || '-1', 10) + (interna ? 2 : 1);
     precarregar(AVES[((i % AVES.length) + AVES.length) % AVES.length]);
   }
