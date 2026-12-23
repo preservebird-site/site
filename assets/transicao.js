@@ -10,7 +10,7 @@
 
   // x/y = ponto do ombro (% da imagem), a = ângulo do eixo da asa, amp = até onde a asa desce (espelhada abaixo do eixo)
   var AVES = [
-    { id: 'arara', bate: 0.46, alt: 0.36, frente: { x: 64.5, y: 59.23, gira: [-27, 16], esc: [.94, 1] }, tras: { x: 51.37, y: 44.23, gira: [12, -46], esc: [1, .86] } },
+    { id: 'arara', bate: 0.44, alt: 0.36, frente: { x: 64.5, y: 59.23, a: -60.6, amp: 0.18 }, tras: { x: 51.37, y: 44.23, a: -54.8, amp: 0.15 } },
     { id: 'calopsita', bate: 0.3, alt: 0.31, frente: { x: 49.43, y: 48.08, a: -42.1, amp: -0.62 }, tras: { x: 63.93, y: 35.38, a: -21.8, amp: -0.5 } },
     { id: 'periquito', bate: 0.24, alt: 0.27, frente: { x: 48.29, y: 51.28, a: -34.5, amp: -0.62 }, tras: { x: 66.21, y: 34.62, a: -14.0, amp: -0.5 } },
     { id: 'diamante', bate: 0.2, alt: 0.24, frente: { x: 49.66, y: 47.05, a: -33.5, amp: -0.62 }, tras: { x: 63.36, y: 33.97, a: -21.0, amp: -0.5 } },
@@ -42,15 +42,6 @@
   function bater(el, e, dur, atraso) {
     el.style.transformOrigin = e.x + '% ' + e.y + '%';
     function T(s) { return 'rotate(' + e.a + 'deg) scaleY(' + s + ') rotate(' + (-e.a) + 'deg)'; }
-    if (e.gira) {   // vista de frente (arara): as duas asas giram no ombro, sobem e descem juntas
-      var G = function (g, k) { return 'rotate(' + g + 'deg) scale(' + k + ')'; }, m = (e.gira[0] + e.gira[1]) / 2;
-      return el.animate([
-        { transform: G(e.gira[0], e.esc[0]), offset: 0, easing: 'cubic-bezier(.5,0,.8,.55)' },
-        { transform: G(e.gira[1], e.esc[1]), offset: .45, easing: 'cubic-bezier(.3,.4,.5,1)' },
-        { transform: G(m, (e.esc[0] + e.esc[1]) / 2), offset: .72, easing: 'ease-out' },
-        { transform: G(e.gira[0], e.esc[0]), offset: 1 }
-      ], { duration: dur * 1000, delay: atraso || 0, iterations: Infinity });
-    }
     return el.animate([
       { transform: T(1), offset: 0, easing: 'cubic-bezier(.5,0,.8,.55)' },
       { transform: T(e.amp), offset: .42, easing: 'cubic-bezier(.3,.4,.5,1)' },
