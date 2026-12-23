@@ -90,7 +90,7 @@
       var j = await auth('token?grant_type=password', { email: emailDe($('#login-email').value), password: $('#login-senha').value });
       guardarTokens(j);
       if (window.SociosClube) window.SociosClube.loginSilencioso(emailDe($('#login-email').value), $('#login-senha').value);
-      $('#login-senha').value = ''; await entrar();
+      $('#login-senha').value = ''; VEIO_LOGIN = true; await entrar();
     } catch (e) { err.textContent = e.message; err.hidden = false; }
     b.disabled = false; b.textContent = 'Entrar';
   });
@@ -126,6 +126,7 @@
   $('#trocar-senha').addEventListener('click', function () { $('#senha-erro').hidden = true; mostrar('tela-senha'); });
   $('#cancelar-senha').addEventListener('click', function () { if (sessao()) entrar(); else mostrarLogin(); });
 
+  var VEIO_LOGIN = false;
   async function entrar() {
     var ok = false;
     try { ok = await api('rpc/eh_diretoria', { metodo: 'POST', corpo: {} }); } catch (e) { mostrarLogin(); return; }
@@ -138,6 +139,7 @@
     var quem = usuarioDe((sessao() || {}).email || '');
     try { var m = await api('rpc/meu_acesso', { metodo: 'POST', corpo: {} }); if (m && m[0]) { NOME_LOGADO = m[0].nome || ''; quem = (m[0].nome || quem) + ' · ' + (m[0].papel === 'adm' ? 'ADM' : 'Diretor'); $('[data-aba=editar]').hidden = m[0].papel !== 'adm'; } } catch (e) {}
     $('#usuario').textContent = quem;
+    if (VEIO_LOGIN && window.PainelCarregando) { VEIO_LOGIN = false; window.PainelCarregando.mostrar(NOME_LOGADO || quem); }
     mostrar('tela-painel');
     abrirAba(location.hash.replace('#', '') || 'cadastros');
   }
